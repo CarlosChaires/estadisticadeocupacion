@@ -127,6 +127,7 @@
       padding: 12px;
       margin-top: 16px;
     }
+    .btn-primary:disabled { opacity: .65; cursor: not-allowed; }
     .msg {
       margin-top: 12px;
       padding: 12px;
@@ -190,7 +191,7 @@
       </p>
 
       <section class="panel sans">
-        <form id="f">
+        <form id="f" novalidate>
           <div class="grid-top">
             <div>
               <label for="buscarHotel">Buscar hotel</label>
@@ -246,7 +247,7 @@
             </div>
           </div>
 
-          <button type="submit" class="btn btn-primary">Enviar ocupación del fin de semana</button>
+          <button type="button" id="btnEnviar" class="btn btn-primary">Enviar ocupación del fin de semana</button>
           <div id="msg" class="msg"></div>
         </form>
       </section>
@@ -320,7 +321,7 @@
   </footer>
 
   <script>
-    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxGdWAuo5Wg8JVHvUzImVGfkT6VueI5Ojr5wYWywp5l8IDZnz23MO7dYJC0QFSGE63w/exec';
+    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwcMYCiLzPLB4tSwRncODJLl_Qra4Yr6u3KoLmLAQv6vubOZsTidqp7GdnkBUAY_SGj/exec';
     const ADMIN_USER_DEFAULT = 'Turismo';
     const ADMIN_KEY_DEFAULT = 'Tur1sm0';
 
@@ -386,6 +387,7 @@
       try {
         const res = await fetch(ENDPOINT, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({ action: 'verify_admin', admin_user: user, admin_key: key })
         });
@@ -445,11 +447,19 @@
       } catch (_) {}
     }
 
-    document.getElementById('buscarHotel').addEventListener('input', (e) => {
-      const val = e.target.value.trim().toLowerCase();
-      hotelSel = catalogo.find(
-        (h) => `${h.nombre} (${h.hotel_id})`.toLowerCase() === val || h.nombre.toLowerCase() === val
+    function resolverHotelDesdeInput() {
+      const val = document.getElementById('buscarHotel').value.trim().toLowerCase();
+      if (!val) return null;
+      return catalogo.find(
+        (h) =>
+          `${h.nombre} (${h.hotel_id})`.toLowerCase() === val ||
+          h.nombre.toLowerCase() === val ||
+          h.hotel_id.toLowerCase() === val
       ) || null;
+    }
+
+    document.getElementById('buscarHotel').addEventListener('input', () => {
+      hotelSel = resolverHotelDesdeInput();
       if (!hotelSel) {
         document.getElementById('hotelNombre').textContent = '—';
         document.getElementById('hotelCat').textContent = '—';
@@ -463,53 +473,83 @@
 
     cargarCatalogo();
 
-    document.getElementById('f').onsubmit = async (e) => {
-      e.preventDefault();
+    const btnEnviar = document.getElementById('btnEnviar');
+    btnEnviar.addEventListener('click', async () => {
       const msg = document.getElementById('msg');
       msg.className = 'msg';
       msg.style.display = 'none';
 
+      hotelSel = hotelSel || resolverHotelDesdeInput();
       if (!hotelSel) {
-        msg.textContent = 'Elige un hotel válido de la lista.';
+        msg.textContent = 'Error: Selecciona un hotel válido de la lista.';
         msg.className = 'msg err';
         return;
       }
 
+      const tokenVal = document.getElementById('token').value.trim();
       const fechaCorte = fechaInput.value;
       const hab = Number(document.getElementById('habTotales').value);
+      const vieO = Number(document.getElementById('vie_ocu').value);
+      const sabO = Number(document.getElementById('sab_ocu').value);
+      const domO = Number(document.getElementById('dom_ocu').value);
+
+      if (!tokenVal || !fechaCorte || hab <= 0 || [vieO, sabO, domO].some((n) => Number.isNaN(n) || n < 0)) {
+        msg.textContent = 'Error: Revisa token, fecha de corte, total de habitaciones y ocupadas.';
+        msg.className = 'msg err';
+        return;
+      }
+
+      if ([vieO, sabO, domO].some((o) => o > hab)) {
+        msg.textContent = 'Error: Algún día supera el total de habitaciones del hotel.';
+        msg.className = 'msg err';
+        return;
+      }
+
       const payload = {
         action: 'report_weekend',
         hotel_id: hotelSel.hotel_id,
-        token: document.getElementById('token').value,
+        token: tokenVal,
         fecha_corte: fechaCorte,
         fechas: { vie: fechaCorte, sab: addDaysISO(fechaCorte, 1), dom: addDaysISO(fechaCorte, 2) },
         hab_totales: hab,
-        vie: { ocu: Number(document.getElementById('vie_ocu').value), tar: Number(document.getElementById('vie_tar').value || 0) },
-        sab: { ocu: Number(document.getElementById('sab_ocu').value), tar: Number(document.getElementById('sab_tar').value || 0) },
-        dom: { ocu: Number(document.getElementById('dom_ocu').value), tar: Number(document.getElementById('dom_tar').value || 0) }
+        vie: { ocu: vieO, tar: Number(document.getElementById('vie_tar').value || 0) },
+        sab: { ocu: sabO, tar: Number(document.getElementById('sab_tar').value || 0) },
+        dom: { ocu: domO, tar: Number(document.getElementById('dom_tar').value || 0) }
       };
 
-      if ([payload.vie.ocu, payload.sab.ocu, payload.dom.ocu].some((o) => o > hab)) {
-        msg.textContent = 'Algún día supera el total de habitaciones del hotel.';
-        msg.className = 'msg err';
-        return;
-      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 12000);
+
+      btnEnviar.disabled = true;
+      btnEnviar.textContent = 'Enviando...';
 
       try {
         const res = await fetch(ENDPOINT, {
           method: 'POST',
+          redirect: 'follow',
+          signal: controller.signal,
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(payload)
         });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || 'Error al guardar');
-        msg.textContent = `Guardado (${json.reporte_id}) · Vie ${json.pct.vie}% · Sáb ${json.pct.sab}% · Dom ${json.pct.dom}%`;
+        const raw = await res.text();
+        let json;
+        try { json = JSON.parse(raw); } catch (_) {
+          throw new Error('Respuesta no JSON: ' + raw.slice(0, 140));
+        }
+        if (!json.ok) throw new Error(json.error || 'Error al guardar.');
+        msg.textContent = `Listo · Guardado (${json.reporte_id}) · Vie ${json.pct.vie}% · Sáb ${json.pct.sab}% · Dom ${json.pct.dom}%`;
         msg.className = 'msg ok';
       } catch (err) {
-        msg.textContent = `Error: ${err.message}`;
+        msg.textContent = err.name === 'AbortError'
+          ? 'Error: Tiempo agotado (12s) esperando a Apps Script.'
+          : `Error: ${err.message}`;
         msg.className = 'msg err';
+      } finally {
+        clearTimeout(timer);
+        btnEnviar.disabled = false;
+        btnEnviar.textContent = 'Enviar ocupación del fin de semana';
       }
-    };
+    });
 
     document.getElementById('adm_save').onclick = async () => {
       const m = document.getElementById('adm_msg');
@@ -518,6 +558,7 @@
       try {
         const res = await fetch(ENDPOINT, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'upsert_hotel',
@@ -531,7 +572,7 @@
         });
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'Error al guardar');
-        m.textContent = `Guardado ${json.hotel_id} · Token: ${json.token}`;
+        m.textContent = `Listo · Guardado ${json.hotel_id} · Token: ${json.token}`;
         m.className = 'msg ok';
         cargarCatalogo();
       } catch (err) {
@@ -554,6 +595,7 @@
       try {
         const res = await fetch(ENDPOINT, {
           method: 'POST',
+          redirect: 'follow',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'delete_hotel',
@@ -564,7 +606,7 @@
         });
         const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'Error al eliminar');
-        m.textContent = `Hotel ${json.hotel_id} dado de baja del catálogo.`;
+        m.textContent = `Listo · Hotel ${json.hotel_id} dado de baja del catálogo.`;
         m.className = 'msg ok';
         cargarCatalogo();
       } catch (err) {
@@ -598,4 +640,4 @@
   </script>
 </body>
 </html>
-```[cite: 8]
+```[cite: 7]
