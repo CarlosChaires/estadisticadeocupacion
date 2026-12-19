@@ -229,7 +229,7 @@
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 22px;
-      max-width: 820px;
+      max-width: 900px;
       width: 95%;
       background: var(--surface);
       color: var(--ink);
@@ -248,10 +248,35 @@
       padding: 10px;
       font-size: .84rem;
     }
+    .total-banner {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: .92rem;
+    }
+    .print-sheet { display: none; }
     @media (max-width: 600px) { .confirm-grid { grid-template-columns: 1fr; } }
     table { width: 100%; border-collapse: collapse; font-size: .84rem; margin-top: 10px; }
     th, td { padding: 7px 5px; border-bottom: 1px solid var(--line); text-align: left; }
     th { color: var(--muted); font-size: .72rem; text-transform: uppercase; }
+    @media print {
+      body > header, body > main, body > footer, dialog { display: none !important; }
+      .print-sheet {
+        display: block !important;
+        padding: 24px;
+        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: #1f1d1a;
+      }
+      .print-sheet h2 { margin: 0 0 4px; }
+      .print-sheet p { margin: 0 0 14px; color: #665f57; font-size: 13px; }
+      .print-sheet h3 { margin: 18px 0 6px; font-size: 14px; text-transform: uppercase; }
+    }
   </style>
 </head>
 <body>
@@ -368,6 +393,8 @@
     </div>
   </main>
 
+  <div class="print-sheet" id="printSheet"></div>
+
   <dialog id="dlgConfirm" class="sans" style="max-width:520px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
       <strong>Confirmar envío de ocupación</strong>
@@ -427,15 +454,26 @@
         <option selected>Sin clasificar</option>
       </select>
       <button type="button" class="btn btn-primary" style="margin-top:0;" id="adm_save">Guardar / Alta</button>
-      <button type="button" class="btn btn-danger" id="adm_delete">Eliminar hotel</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:10px;">
+      <select id="adm_select_hotel">
+        <option value="">Selecciona un hotel para dar de baja...</option>
+      </select>
+      <button type="button" class="btn btn-danger" style="justify-content:center;" id="adm_delete">Eliminar hotel</button>
     </div>
     <div id="adm_msg" class="msg"></div>
 
     <hr style="border:0;border-top:1px solid var(--line);margin:16px 0;" />
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-      <input id="rep_fecha" type="date" />
-      <button type="button" class="btn" id="btn_ver_rep">Generar reporte categoría</button>
+      <input id="rep_fecha" type="date" style="max-width:170px;" />
+      <button type="button" class="btn" id="btn_ver_rep">Generar reporte</button>
       <a class="btn" id="btn_csv_rep" href="#" download="reporte_categorias_finde.csv">Descargar CSV</a>
+      <button type="button" class="btn" id="btn_pdf_rep">📄 Guardar PDF</button>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;">
+      <input id="rep_email" type="email" placeholder="correo@destino.gob.mx" style="max-width:260px;" />
+      <button type="button" class="btn" id="btn_mail_rep">Enviar por correo (PDF + CSV)</button>
     </div>
     <div id="rep_box" style="overflow-x:auto;"></div>
   </dialog>
@@ -448,7 +486,7 @@
   </footer>
 
   <script>
-    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwcMYCiLzPLB4tSwRncODJLl_Qra4Yr6u3KoLmLAQv6vubOZsTidqp7GdnkBUAY_SGj/exec';
+    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbx4XR-ZUc3VNvLVYgK2Qg27T4a19GDUZhyBm1tPhREvlrjddOrqE1jfW-rCEgJJEDxN/exec';
     const ADMIN_USER_DEFAULT = 'Turismo';
     const ADMIN_KEY_DEFAULT = 'Tur1sm0';
 
@@ -456,6 +494,7 @@
     let hotelSel = null;
     let adminAuth = { user: '', key: '' };
     let pendingPayload = null;
+    let lastReportData = null;
 
     const dlgConfirm = document.getElementById('dlgConfirm');
     const dlgLogin = document.getElementById('dlgLogin');
@@ -491,6 +530,7 @@
     fechaInput.addEventListener('change', actualizarEtiquetasFecha);
 
     document.getElementById('btnAdmin').onclick = () => {
+      poblarSelectorAdmin();
       if (adminAuth.user && adminAuth.key) {
         dlgAdmin.showModal();
         return;
@@ -533,12 +573,14 @@
         if (json && json.ok) {
           adminAuth = { user, key };
           dlgLogin.close();
+          poblarSelectorAdmin();
           dlgAdmin.showModal();
           return;
         }
         if (user === ADMIN_USER_DEFAULT && key === ADMIN_KEY_DEFAULT) {
           adminAuth = { user, key };
           dlgLogin.close();
+          poblarSelectorAdmin();
           dlgAdmin.showModal();
           return;
         }
@@ -547,6 +589,7 @@
         if (user === ADMIN_USER_DEFAULT && key === ADMIN_KEY_DEFAULT) {
           adminAuth = { user, key };
           dlgLogin.close();
+          poblarSelectorAdmin();
           dlgAdmin.showModal();
           return;
         }
@@ -554,6 +597,24 @@
         lm.className = 'msg err';
       }
     };
+
+    function poblarSelectorAdmin() {
+      const sel = document.getElementById('adm_select_hotel');
+      sel.innerHTML = `<option value="">Selecciona un hotel para dar de baja...</option>` +
+        catalogo.map(h => `<option value="${h.hotel_id}">${h.nombre} (${h.hotel_id})</option>`).join('');
+    }
+
+    document.getElementById('adm_select_hotel').addEventListener('change', (e) => {
+      const id = e.target.value;
+      if (!id) return;
+      const found = catalogo.find(h => h.hotel_id === id);
+      document.getElementById('adm_id').value = id;
+      if (found) {
+        document.getElementById('adm_nom').value = found.nombre;
+        document.getElementById('adm_hab').value = found.habitaciones_totales || '';
+        document.getElementById('adm_cat').value = found.categoria_ciudad || 'Sin clasificar';
+      }
+    });
 
     function calcDias() {
       const hab = Number(document.getElementById('habTotales').value || 0);
@@ -626,6 +687,7 @@
         document.getElementById('listaHoteles').innerHTML = catalogo
           .map((h) => `<option value="${h.nombre} (${h.hotel_id})"></option>`)
           .join('');
+        poblarSelectorAdmin();
       } catch (_) {}
     }
 
@@ -797,12 +859,13 @@
     };
 
     document.getElementById('adm_delete').onclick = async () => {
-      const id = document.getElementById('adm_id').value.trim();
+      const selVal = document.getElementById('adm_select_hotel').value.trim();
+      const id = selVal || document.getElementById('adm_id').value.trim();
       const m = document.getElementById('adm_msg');
       m.className = 'msg';
       m.style.display = 'none';
       if (!id) {
-        m.textContent = 'Escribe el ID del hotel a eliminar (ej. SMA-040).';
+        m.textContent = 'Selecciona un hotel en la lista o escribe su ID.';
         m.className = 'msg err';
         return;
       }
@@ -823,6 +886,7 @@
         if (!json.ok) throw new Error(json.error || 'Error al eliminar');
         m.textContent = `Listo · Hotel ${json.hotel_id} dado de baja del catálogo.`;
         m.className = 'msg ok';
+        document.getElementById('adm_select_hotel').value = '';
         cargarCatalogo();
       } catch (err) {
         m.textContent = `Error: ${err.message}`;
@@ -834,25 +898,124 @@
       const fecha = document.getElementById('rep_fecha').value;
       const u = encodeURIComponent(adminAuth.user || '');
       const k = encodeURIComponent(adminAuth.key || '');
-      const qs = `view=reporte_categorias_finde&fecha_corte=${encodeURIComponent(fecha)}&admin_user=${u}&admin_key=${k}`;
-      document.getElementById('btn_csv_rep').href = `${ENDPOINT}?${qs}&format=csv`;
-      const res = await fetch(`${ENDPOINT}?${qs}`);
-      const json = await res.json();
-      if (!json.ok || !json.rows?.length) {
-        document.getElementById('rep_box').textContent = json.error || 'Sin datos.';
+      const qsCat = `view=reporte_categorias_finde&fecha_corte=${encodeURIComponent(fecha)}&admin_user=${u}&admin_key=${k}`;
+      const qsHot = `view=reporte_hoteles_finde&fecha_corte=${encodeURIComponent(fecha)}&admin_user=${u}&admin_key=${k}`;
+      document.getElementById('btn_csv_rep').href = `${ENDPOINT}?${qsCat}&format=csv`;
+
+      const [resCat, resHot] = await Promise.all([
+        fetch(`${ENDPOINT}?${qsCat}`),
+        fetch(`${ENDPOINT}?${qsHot}`)
+      ]);
+      const jsonCat = await resCat.json();
+      const jsonHot = await resHot.json();
+
+      if (!jsonCat.ok && !jsonHot.ok) {
+        document.getElementById('rep_box').textContent = jsonCat.error || jsonHot.error || 'Sin datos.';
         return;
       }
-      document.getElementById('rep_box').innerHTML =
-        `<table><thead><tr><th>Categoría</th><th>Hoteles</th><th>Vie % / $</th><th>Sáb % / $</th><th>Dom % / $</th></tr></thead><tbody>` +
-        json.rows.map((r) => `<tr>
-          <td>${r[1]}</td><td>${r[2]}</td>
-          <td>${r[4]}% / $${Number(r[5]).toLocaleString('es-MX')}</td>
-          <td>${r[6]}% / $${Number(r[7]).toLocaleString('es-MX')}</td>
-          <td>${r[8]}% / $${Number(r[9]).toLocaleString('es-MX')}</td>
-        </tr>`).join('') +
-        `</tbody></table>`;
+
+      const catRows = jsonCat.rows || [];
+      const hoteles = jsonHot.hoteles || [];
+      const tot = jsonHot.totales || { hoteles_count: 0, hab_totales: 0, noches: 0, ocu_finde_pct: 0, adr_pond: 0, ingreso_est: 0 };
+
+      lastReportData = { fecha, catRows, hoteles, tot };
+
+      const bannerHtml = `
+        <div class="total-banner">
+          <span><strong>Total general estimado:</strong> ${fmtMXN(tot.ingreso_est)} MXN</span>
+          <span><strong>Hoteles:</strong> ${tot.hoteles_count}</span>
+          <span><strong>Ocupación finde:</strong> ${tot.ocu_finde_pct}%</span>
+          <span><strong>ADR ponderado:</strong> ${fmtMXN(tot.adr_pond)}</span>
+        </div>
+      `;
+
+      const hotelesHtml = hoteles.length
+        ? `<h4 style="margin:14px 0 4px;">Estimado de entrada por hotel</h4>
+           <table><thead><tr><th>Hotel</th><th>Categoría</th><th>Ocu. finde</th><th>ADR</th><th>Ingreso est.</th></tr></thead><tbody>` +
+           hoteles.map(h => `<tr>
+             <td>${h.nombre} (${h.hotel_id})</td>
+             <td>${h.categoria}</td>
+             <td>${h.ocu_finde_pct}%</td>
+             <td>${fmtMXN(h.adr_pond)}</td>
+             <td><strong>${fmtMXN(h.ingreso_est)}</strong></td>
+           </tr>`).join('') +
+           `</tbody></table>`
+        : '<p style="color:var(--muted);margin-top:10px;">Sin reportes individuales en esta fecha.</p>';
+
+      const catHtml = catRows.length
+        ? `<h4 style="margin:16px 0 4px;">Consolidado por categoría</h4>
+           <table><thead><tr><th>Categoría</th><th>Hoteles</th><th>Vie % / $</th><th>Sáb % / $</th><th>Dom % / $</th></tr></thead><tbody>` +
+           catRows.map(r => `<tr>
+             <td>${r[1]}</td><td>${r[2]}</td>
+             <td>${r[4]}% / ${fmtMXN(r[5])}</td>
+             <td>${r[6]}% / ${fmtMXN(r[7])}</td>
+             <td>${r[8]}% / ${fmtMXN(r[9])}</td>
+           </tr>`).join('') +
+           `</tbody></table>`
+        : '';
+
+      document.getElementById('rep_box').innerHTML = bannerHtml + hotelesHtml + catHtml;
+    };
+
+    document.getElementById('btn_pdf_rep').onclick = () => {
+      if (!lastReportData) {
+        const m = document.getElementById('adm_msg');
+        m.textContent = 'Primero genera el reporte para exportarlo a PDF.';
+        m.className = 'msg err';
+        return;
+      }
+      const { fecha, hoteles, catRows, tot } = lastReportData;
+      const printEl = document.getElementById('printSheet');
+      printEl.innerHTML = `
+        <h2>Visit San Miguel · Reporte Hotelero Fin de Semana</h2>
+        <p>Fecha de corte: <strong>${fecha}</strong> · Total general estimado: <strong>${fmtMXN(tot.ingreso_est)} MXN</strong> · Ocupación: <strong>${tot.ocu_finde_pct}%</strong> · ADR: <strong>${fmtMXN(tot.adr_pond)}</strong></p>
+        <h3>Estimado de entrada por hotel</h3>
+        <table><thead><tr><th>Hotel</th><th>Categoría</th><th>Ocu. finde</th><th>ADR</th><th>Ingreso est.</th></tr></thead><tbody>` +
+        hoteles.map(h => `<tr><td>${h.nombre} (${h.hotel_id})</td><td>${h.categoria}</td><td>${h.ocu_finde_pct}%</td><td>${fmtMXN(h.adr_pond)}</td><td>${fmtMXN(h.ingreso_est)}</td></tr>`).join('') +
+        `</tbody></table>
+        <h3>Consolidado por categoría</h3>
+        <table><thead><tr><th>Categoría</th><th>Hoteles</th><th>Vie % / $</th><th>Sáb % / $</th><th>Dom % / $</th></tr></thead><tbody>` +
+        catRows.map(r => `<tr><td>${r[1]}</td><td>${r[2]}</td><td>${r[4]}% / ${fmtMXN(r[5])}</td><td>${r[6]}% / ${fmtMXN(r[7])}</td><td>${r[8]}% / ${fmtMXN(r[9])}</td></tr>`).join('') +
+        `</tbody></table>
+      `;
+      window.print();
+    };
+
+    document.getElementById('btn_mail_rep').onclick = async () => {
+      const m = document.getElementById('adm_msg');
+      const to = document.getElementById('rep_email').value.trim();
+      const fecha = document.getElementById('rep_fecha').value;
+      m.className = 'msg';
+      m.style.display = 'none';
+
+      if (!to) {
+        m.textContent = 'Error: Escribe el correo destino.';
+        m.className = 'msg err';
+        return;
+      }
+
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'email_report',
+            admin_user: adminAuth.user,
+            admin_key: adminAuth.key,
+            fecha_corte: fecha,
+            to
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'No se pudo enviar el correo.');
+        m.textContent = `Listo · Reporte enviado a ${json.sent_to}`;
+        m.className = 'msg ok';
+      } catch (err) {
+        m.textContent = `Error: ${err.message}`;
+        m.className = 'msg err';
+      }
     };
   </script>
 </body>
 </html>
-```[cite: 7]
