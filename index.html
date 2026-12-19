@@ -160,7 +160,7 @@
   <header class="sans">
     <div class="inner" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
       <div class="brand">
-        <!-- Reemplaza src con tu logo cuando lo tengas alojado; si falla, se muestra SMA -->
+        <!-- Reemplaza src con tu URL de logo cuando lo tengas alojado -->
         <img
           src="TU_URL_DE_LOGO"
           alt="Logo San Miguel de Allende"
@@ -264,11 +264,11 @@
       <input id="adm_nom" placeholder="Nombre hotel" />
       <input id="adm_hab" type="number" min="1" placeholder="Total hab." />
       <select id="adm_cat">
+        <option>5 Estrellas</option>
+        <option>4 Estrellas</option>
+        <option>3 Estrellas</option>
         <option>Gran Turismo / Lujo</option>
         <option>Boutique</option>
-        <option>Hotel 5 Estrellas</option>
-        <option>Hotel 4 Estrellas</option>
-        <option>Hotel 3 Estrellas</option>
         <option>Casona / Hacienda</option>
         <option>Suites / Aparthotel</option>
         <option>Económico / Posada</option>
@@ -295,7 +295,7 @@
   </footer>
 
   <script>
-    const ENDPOINT = 'PEGA_AQUI_TU_URL_DE_APPS_SCRIPT';
+    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzjfJHSb-3QXkdUxvFEwJiEaRLzCt7ZceuhDk5N6QmhAA_pq85UGS7cve3rlvziIE8q/exec';
     let catalogo = [];
     let hotelSel = null;
 
@@ -474,3 +474,6 @@
   </script>
 </body>
 </html>
+```[cite: 5]
+
+Ya solo recuerda poner la URL real de tu logo en `TU_URL_DE_LOGO` (si lo subes a tu repo de GitHub Pages, por ejemplo `assets/logo-sma.png`) y hacer la primera prueba con un hotel del catálogo.
