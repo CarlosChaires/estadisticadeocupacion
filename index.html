@@ -257,7 +257,7 @@
   </footer>
 
   <script>
-    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwh-tblvBmoHvQAKXTZgpm67lYhBW1OzZlI-0NPzhbxsphN1-EMCb08A3rPgAlqBWem/exec';
+    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxNPR1k8PEVOGIlXknl59Ki4vAwMIH_nWb0eJ4xHpDVaHLCcZ704ugA6XrIRq9gpr9_/exec';
     let catalogo = [];
     let catalogoAdmin = [];
     let hotelSel = null;
@@ -491,7 +491,8 @@
         const json = await postJson(pendingPayload, 25000);
         if (!json.ok) throw new Error(json.error || 'Error al guardar.');
         dlgConfirm.close();
-        showMsg(msg, `Enviado · Guardado (${json.reporte_id}) · Vie ${json.pct.vie}% · Sáb ${json.pct.sab}% · Dom ${json.pct.dom}%`, 'ok');
+        const warnText = json.sync_warning ? ` (Aviso categorías: ${json.sync_warning})` : '';
+        showMsg(msg, `Enviado · Guardado (${json.reporte_id}) · Vie ${json.pct.vie}% · Sáb ${json.pct.sab}% · Dom ${json.pct.dom}%${warnText}`, 'ok');
       } catch (err) {
         const text = err.name === 'AbortError'
           ? 'No se confirmó el envío: tiempo agotado esperando a Apps Script.'
