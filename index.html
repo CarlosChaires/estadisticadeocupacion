@@ -20,13 +20,7 @@
       --warn-ink: #9a5b13;
     }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: Georgia, "Times New Roman", serif;
-      line-height: 1.5;
-    }
+    body { margin: 0; background: var(--bg); color: var(--ink); font-family: Georgia, "Times New Roman", serif; line-height: 1.5; }
     .sans { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
     header, footer { background: var(--surface); padding: 18px 24px; }
     header { border-bottom: 1px solid var(--line); }
@@ -34,232 +28,46 @@
     .inner { max-width: 940px; margin: 0 auto; }
     .brand { display: flex; align-items: center; gap: 12px; }
     .brand-logo { height: 42px; width: auto; object-fit: contain; display: block; }
-    .mark {
-      border: 1.5px solid var(--ink);
-      padding: 5px 10px;
-      font-weight: 700;
-      letter-spacing: .12em;
-    }
+    .mark { border: 1.5px solid var(--ink); padding: 5px 10px; font-weight: 700; letter-spacing: .12em; }
     main { padding: 30px 24px 48px; }
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 24px;
-    }
-    .grid-top {
-      display: grid;
-      grid-template-columns: 2fr 1fr 1.1fr;
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .inv-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
-      gap: 12px;
-      background: var(--soft);
-      padding: 14px;
-      border-radius: 10px;
-      margin-bottom: 16px;
-    }
-    .days-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-    }
-    .day-box {
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 12px;
-    }
-    .day-box strong {
-      display: block;
-      font-size: .82rem;
-      color: var(--accent);
-      margin-bottom: 8px;
-      text-transform: uppercase;
-    }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
+    .grid-top { display: grid; grid-template-columns: 2fr 1fr 1.1fr; gap: 12px; margin-bottom: 16px; }
+    .inv-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; background: var(--soft); padding: 14px; border-radius: 10px; margin-bottom: 16px; }
+    .days-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .day-box { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+    .day-box strong { display: block; font-size: .82rem; color: var(--accent); margin-bottom: 8px; text-transform: uppercase; }
     .day-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .bar-track {
-      height: 7px;
-      background: var(--line);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 10px;
-    }
-    .bar-fill {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      border-radius: 999px;
-      transition: width .25s ease, background-color .25s ease;
-    }
-    .day-rev {
-      margin-top: 6px;
-      font-size: .78rem;
-      color: var(--muted);
-      display: flex;
-      justify-content: space-between;
-    }
-    .preview-card {
-      margin-top: 16px;
-      border: 1px solid var(--line);
-      background: linear-gradient(180deg, #fcfaf6 0%, #f6f0e6 100%);
-      border-radius: 12px;
-      padding: 16px;
-    }
-    .preview-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-    .preview-title {
-      font-size: .82rem;
-      text-transform: uppercase;
-      letter-spacing: .06em;
-      color: var(--muted);
-      font-weight: 700;
-    }
-    .pill {
-      font-size: .75rem;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      color: var(--ink);
-    }
+    .bar-track { height: 7px; background: var(--line); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+    .bar-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width .25s ease, background-color .25s ease; }
+    .day-rev { margin-top: 6px; font-size: .78rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .preview-card { margin-top: 16px; border: 1px solid var(--line); background: linear-gradient(180deg, #fcfaf6 0%, #f6f0e6 100%); border-radius: 12px; padding: 16px; }
+    .preview-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .preview-title { font-size: .82rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 700; }
+    .pill { font-size: .75rem; padding: 3px 9px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); }
     .pill.warn { background: #fff6e8; border-color: #f0cfa0; color: var(--warn-ink); }
     .pill.err { background: var(--err-bg); border-color: #e5b8b8; color: var(--err-ink); }
     .pill.ok { background: var(--ok-bg); border-color: #b7dfc9; color: var(--ok-ink); }
-    .kpi-row {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-    }
-    .kpi {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-    .kpi span {
-      display: block;
-      font-size: .7rem;
-      text-transform: uppercase;
-      letter-spacing: .04em;
-      color: var(--muted);
-    }
-    .kpi strong {
-      font-size: 1.08rem;
-      color: var(--ink);
-    }
-    @media (max-width: 760px) {
-      .grid-top, .inv-bar, .days-grid, .kpi-row { grid-template-columns: 1fr; }
-    }
-    label {
-      display: block;
-      font-size: .74rem;
-      text-transform: uppercase;
-      letter-spacing: .05em;
-      color: var(--muted);
-      margin-bottom: 5px;
-    }
-    input, select {
-      width: 100%;
-      padding: 10px 11px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: var(--surface);
-      color: var(--ink);
-    }
-    .btn {
-      border: 1px solid var(--line);
-      background: var(--soft);
-      color: var(--ink);
-      padding: 9px 14px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: .9rem;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .btn-danger {
-      background: var(--err-bg);
-      color: var(--err-ink);
-      border-color: #e5b8b8;
-      font-weight: 600;
-    }
-    .btn-primary {
-      background: var(--accent);
-      color: #fff;
-      border-color: var(--accent);
-      font-weight: 600;
-      width: 100%;
-      padding: 12px;
-      margin-top: 16px;
-    }
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+    .kpi span { display: block; font-size: .7rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .kpi strong { font-size: 1.08rem; color: var(--ink); }
+    @media (max-width: 760px) { .grid-top, .inv-bar, .days-grid, .kpi-row { grid-template-columns: 1fr; } }
+    label { display: block; font-size: .74rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 5px; }
+    input, select { width: 100%; padding: 10px 11px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); }
+    .btn { border: 1px solid var(--line); background: var(--soft); color: var(--ink); padding: 9px 14px; border-radius: 8px; cursor: pointer; font-size: .9rem; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-danger { background: var(--err-bg); color: var(--err-ink); border-color: #e5b8b8; font-weight: 600; }
+    .btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 600; width: 100%; padding: 12px; margin-top: 16px; }
     .btn-primary:disabled { opacity: .65; cursor: not-allowed; }
-    .msg {
-      margin-top: 12px;
-      padding: 12px;
-      border-radius: 8px;
-      display: none;
-      font-size: .92rem;
-    }
+    .msg { margin-top: 12px; padding: 12px; border-radius: 8px; display: none; font-size: .92rem; }
     .msg.ok { display: block; background: var(--ok-bg); color: var(--ok-ink); }
     .msg.err { display: block; background: var(--err-bg); color: var(--err-ink); }
-    .admin-trigger {
-      margin-top: 16px;
-      background: none;
-      border: 1px dashed var(--line);
-      color: var(--muted);
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: .84rem;
-      cursor: pointer;
-    }
+    .admin-trigger { margin-top: 16px; background: none; border: 1px dashed var(--line); color: var(--muted); padding: 7px 14px; border-radius: 999px; font-size: .84rem; cursor: pointer; }
     .admin-trigger:hover { color: var(--ink); border-color: var(--muted); }
-    dialog {
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 22px;
-      max-width: 900px;
-      width: 95%;
-      background: var(--surface);
-      color: var(--ink);
-    }
+    dialog { border: 1px solid var(--line); border-radius: 12px; padding: 22px; max-width: 900px; width: 95%; background: var(--surface); color: var(--ink); }
     dialog::backdrop { background: rgba(31, 29, 26, .45); }
-    .confirm-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin: 12px 0;
-    }
-    .confirm-box {
-      background: var(--bg);
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      padding: 10px;
-      font-size: .84rem;
-    }
-    .total-banner {
-      margin-top: 12px;
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: var(--soft);
-      border: 1px solid var(--line);
-      display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: .92rem;
-    }
+    .confirm-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+    .confirm-box { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: .84rem; }
+    .total-banner { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--soft); border: 1px solid var(--line); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: .92rem; }
     .print-sheet { display: none; }
     @media (max-width: 600px) { .confirm-grid { grid-template-columns: 1fr; } }
     table { width: 100%; border-collapse: collapse; font-size: .84rem; margin-top: 10px; }
@@ -267,12 +75,7 @@
     th { color: var(--muted); font-size: .72rem; text-transform: uppercase; }
     @media print {
       body > header, body > main, body > footer, dialog { display: none !important; }
-      .print-sheet {
-        display: block !important;
-        padding: 24px;
-        font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-        color: #1f1d1a;
-      }
+      .print-sheet { display: block !important; padding: 24px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #1f1d1a; }
       .print-sheet h2 { margin: 0 0 4px; }
       .print-sheet p { margin: 0 0 14px; color: #665f57; font-size: 13px; }
       .print-sheet h3 { margin: 18px 0 6px; font-size: 14px; text-transform: uppercase; }
@@ -283,12 +86,7 @@
   <header class="sans">
     <div class="inner" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
       <div class="brand">
-        <img
-          src="TU_URL_DE_LOGO"
-          alt="Logo San Miguel de Allende"
-          class="brand-logo"
-          onerror="this.style.display='none';document.getElementById('fallbackMark').style.display='inline-block';"
-        />
+        <img src="TU_URL_DE_LOGO" alt="Logo San Miguel de Allende" class="brand-logo" onerror="this.style.display='none';document.getElementById('fallbackMark').style.display='inline-block';" />
         <span id="fallbackMark" class="mark" style="display:none;">SMA</span>
         <div>
           <strong>Visit San Miguel · Estadística Hotelera</strong>
@@ -302,9 +100,7 @@
   <main>
     <div class="inner">
       <h1 style="margin:0 0 6px;font-weight:600;">Registro de fin de semana</h1>
-      <p style="margin:0 0 16px;color:var(--muted);font-size:.92rem;">
-        Busca tu hotel, ingresa tu token, elige la fecha de corte (viernes) y reporta ocupadas y tarifa.
-      </p>
+      <p style="margin:0 0 16px;color:var(--muted);font-size:.92rem;">Busca tu hotel, ingresa tu token, elige la fecha de corte (viernes) y reporta ocupadas y tarifa.</p>
 
       <section class="panel sans">
         <form id="f" novalidate>
@@ -325,18 +121,9 @@
           </div>
 
           <div class="inv-bar">
-            <div>
-              <label>Hotel seleccionado</label>
-              <strong id="hotelNombre">—</strong>
-            </div>
-            <div>
-              <label>Categoría (interna)</label>
-              <strong id="hotelCat">—</strong>
-            </div>
-            <div>
-              <label for="habTotales">Total habitaciones</label>
-              <input id="habTotales" type="number" min="1" required placeholder="Ej. 37" />
-            </div>
+            <div><label>Hotel seleccionado</label><strong id="hotelNombre">—</strong></div>
+            <div><label>Categoría (interna)</label><strong id="hotelCat">—</strong></div>
+            <div><label for="habTotales">Total habitaciones</label><input id="habTotales" type="number" min="1" required placeholder="Ej. 37" /></div>
           </div>
 
           <div class="days-grid">
@@ -417,14 +204,8 @@
       <strong>Acceso restringido</strong>
       <button type="button" class="btn" id="btnCloseLogin">✕</button>
     </div>
-    <div style="margin-bottom:10px;">
-      <label for="login_user">Usuario</label>
-      <input id="login_user" type="text" autocomplete="username" placeholder="Usuario administrador" />
-    </div>
-    <div>
-      <label for="login_key">Contraseña</label>
-      <input id="login_key" type="password" autocomplete="current-password" placeholder="Contraseña" />
-    </div>
+    <div style="margin-bottom:10px;"><label for="login_user">Usuario</label><input id="login_user" type="text" autocomplete="username" /></div>
+    <div><label for="login_key">Contraseña</label><input id="login_key" type="password" autocomplete="current-password" /></div>
     <button type="button" class="btn btn-primary" id="btnLogin">Entrar</button>
     <div id="login_msg" class="msg"></div>
   </dialog>
@@ -443,24 +224,16 @@
       <input id="adm_nom" placeholder="Nombre hotel" />
       <input id="adm_hab" type="number" min="1" placeholder="Total hab." />
       <select id="adm_cat">
-        <option>5 Estrellas</option>
-        <option>4 Estrellas</option>
-        <option>3 Estrellas</option>
-        <option>Gran Turismo / Lujo</option>
-        <option>Boutique</option>
-        <option>Casona / Hacienda</option>
-        <option>Suites / Aparthotel</option>
-        <option>Económico / Posada</option>
-        <option selected>Sin clasificar</option>
+        <option>5 Estrellas</option><option>4 Estrellas</option><option>3 Estrellas</option>
+        <option>Gran Turismo / Lujo</option><option>Boutique</option><option>Casona / Hacienda</option>
+        <option>Suites / Aparthotel</option><option>Económico / Posada</option><option selected>Sin clasificar</option>
       </select>
       <button type="button" class="btn btn-primary" style="margin-top:0;" id="adm_save">Guardar / Alta</button>
     </div>
 
     <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-top:10px;">
-      <select id="adm_select_hotel">
-        <option value="">Selecciona un hotel para dar de baja...</option>
-      </select>
-      <button type="button" class="btn btn-danger" style="justify-content:center;" id="adm_delete">Eliminar hotel</button>
+      <select id="adm_select_hotel"><option value="">Cargando catálogo...</option></select>
+      <button type="button" class="btn btn-danger" style="justify-content:center;" id="adm_delete">Dar de baja</button>
     </div>
     <div id="adm_msg" class="msg"></div>
 
@@ -486,11 +259,9 @@
   </footer>
 
   <script>
-    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbx4XR-ZUc3VNvLVYgK2Qg27T4a19GDUZhyBm1tPhREvlrjddOrqE1jfW-rCEgJJEDxN/exec';
-    const ADMIN_USER_DEFAULT = 'Turismo';
-    const ADMIN_KEY_DEFAULT = 'Tur1sm0';
-
+    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbwh-tblvBmoHvQAKXTZgpm67lYhBW1OzZlI-0NPzhbxsphN1-EMCb08A3rPgAlqBWem/exec';
     let catalogo = [];
+    let catalogoAdmin = [];
     let hotelSel = null;
     let adminAuth = { user: '', key: '' };
     let pendingPayload = null;
@@ -503,25 +274,20 @@
 
     function addDaysISO(iso, days) {
       const [y, m, d] = iso.split('-').map(Number);
-      const dt = new Date(Date.UTC(y, m - 1, d + days));
-      return dt.toISOString().slice(0, 10);
+      return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
     }
-
-    function fmtMXN(n) {
-      return `$${Number(n || 0).toLocaleString('es-MX', { maximumFractionDigits: 0 })}`;
-    }
+    function fmtMXN(n) { return `$${Number(n || 0).toLocaleString('es-MX', { maximumFractionDigits: 0 })}`; }
+    function showMsg(el, text, type) { el.textContent = text; el.className = `msg ${type}`; }
 
     function actualizarEtiquetasFecha() {
       const base = fechaInput.value;
       if (!base) return;
-      const sab = addDaysISO(base, 1);
-      const dom = addDaysISO(base, 2);
       const pV = document.getElementById('pctVie')?.textContent || '0.00%';
       const pS = document.getElementById('pctSab')?.textContent || '0.00%';
       const pD = document.getElementById('pctDom')?.textContent || '0.00%';
       document.getElementById('lblVie').innerHTML = `Viernes (${base.slice(5)}) · <span id="pctVie">${pV}</span>`;
-      document.getElementById('lblSab').innerHTML = `Sábado (${sab.slice(5)}) · <span id="pctSab">${pS}</span>`;
-      document.getElementById('lblDom').innerHTML = `Domingo (${dom.slice(5)}) · <span id="pctDom">${pD}</span>`;
+      document.getElementById('lblSab').innerHTML = `Sábado (${addDaysISO(base, 1).slice(5)}) · <span id="pctSab">${pS}</span>`;
+      document.getElementById('lblDom').innerHTML = `Domingo (${addDaysISO(base, 2).slice(5)}) · <span id="pctDom">${pD}</span>`;
       calcDias();
     }
 
@@ -529,85 +295,51 @@
     document.getElementById('rep_fecha').value = '2026-12-18';
     fechaInput.addEventListener('change', actualizarEtiquetasFecha);
 
-    document.getElementById('btnAdmin').onclick = () => {
-      poblarSelectorAdmin();
-      if (adminAuth.user && adminAuth.key) {
-        dlgAdmin.showModal();
-        return;
-      }
-      document.getElementById('login_user').value = '';
-      document.getElementById('login_key').value = '';
-      document.getElementById('login_msg').style.display = 'none';
-      dlgLogin.showModal();
-    };
-    document.getElementById('btnCloseLogin').onclick = () => dlgLogin.close();
-    document.getElementById('btnCloseAdmin').onclick = () => dlgAdmin.close();
-    document.getElementById('btnLogout').onclick = () => {
-      adminAuth = { user: '', key: '' };
-      dlgAdmin.close();
-    };
-    document.getElementById('btnCloseConfirm').onclick = () => dlgConfirm.close();
-    document.getElementById('btnCancelConfirm').onclick = () => dlgConfirm.close();
-
-    document.getElementById('btnLogin').onclick = async () => {
-      const user = document.getElementById('login_user').value.trim();
-      const key = document.getElementById('login_key').value.trim();
-      const lm = document.getElementById('login_msg');
-      lm.className = 'msg';
-      lm.style.display = 'none';
-
-      if (!user || !key) {
-        lm.textContent = 'Escribe usuario y contraseña.';
-        lm.className = 'msg err';
-        return;
-      }
-
+    async function postJson(payload, timeoutMs = 15000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
         const res = await fetch(ENDPOINT, {
-          method: 'POST',
-          redirect: 'follow',
+          method: 'POST', redirect: 'follow', signal: controller.signal,
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'verify_admin', admin_user: user, admin_key: key })
+          body: JSON.stringify(payload)
         });
-        const json = await res.json();
-        if (json && json.ok) {
-          adminAuth = { user, key };
-          dlgLogin.close();
-          poblarSelectorAdmin();
-          dlgAdmin.showModal();
-          return;
-        }
-        if (user === ADMIN_USER_DEFAULT && key === ADMIN_KEY_DEFAULT) {
-          adminAuth = { user, key };
-          dlgLogin.close();
-          poblarSelectorAdmin();
-          dlgAdmin.showModal();
-          return;
-        }
-        throw new Error((json && json.error) || 'Usuario o contraseña incorrectos.');
-      } catch (err) {
-        if (user === ADMIN_USER_DEFAULT && key === ADMIN_KEY_DEFAULT) {
-          adminAuth = { user, key };
-          dlgLogin.close();
-          poblarSelectorAdmin();
-          dlgAdmin.showModal();
-          return;
-        }
-        lm.textContent = `Error: ${err.message}`;
-        lm.className = 'msg err';
-      }
-    };
+        const raw = await res.text();
+        try { return JSON.parse(raw); } catch (_) { throw new Error('Respuesta no JSON: ' + raw.slice(0, 140)); }
+      } finally { clearTimeout(timer); }
+    }
 
-    function poblarSelectorAdmin() {
+    async function cargarCatalogo() {
+      try {
+        const res = await fetch(ENDPOINT);
+        const data = await res.json();
+        if (!data.ok) return;
+        catalogo = data.hoteles || [];
+        document.getElementById('listaHoteles').innerHTML = catalogo.map(h => `<option value="${h.nombre} (${h.hotel_id})"></option>`).join('');
+      } catch (_) {}
+    }
+
+    async function cargarCatalogoAdmin() {
       const sel = document.getElementById('adm_select_hotel');
-      sel.innerHTML = `<option value="">Selecciona un hotel para dar de baja...</option>` +
-        catalogo.map(h => `<option value="${h.hotel_id}">${h.nombre} (${h.hotel_id})</option>`).join('');
+      if (!adminAuth.user || !adminAuth.key) return;
+      sel.innerHTML = `<option value="">Cargando catálogo completo...</option>`;
+      try {
+        const qs = `include_inactive=1&admin_user=${encodeURIComponent(adminAuth.user)}&admin_key=${encodeURIComponent(adminAuth.key)}`;
+        const json = await (await fetch(`${ENDPOINT}?${qs}`)).json();
+        if (!json.ok) throw new Error(json.error || 'No se pudo cargar catálogo');
+        catalogoAdmin = json.hoteles || [];
+        sel.innerHTML = `<option value="">Selecciona un hotel para dar de baja...</option>` +
+          catalogoAdmin.map(h => `<option value="${h.hotel_id}">${h.nombre} (${h.hotel_id})${h.activo === false ? ' · INACTIVO' : ''}</option>`).join('');
+      } catch (err) {
+        sel.innerHTML = `<option value="">Error cargando hoteles</option>`;
+        showMsg(document.getElementById('adm_msg'), err.message, 'err');
+      }
     }
 
     document.getElementById('adm_select_hotel').addEventListener('change', (e) => {
       const id = e.target.value;
       if (!id) return;
-      const found = catalogo.find(h => h.hotel_id === id);
+      const found = catalogoAdmin.find(h => h.hotel_id === id) || catalogo.find(h => h.hotel_id === id);
       document.getElementById('adm_id').value = id;
       if (found) {
         document.getElementById('adm_nom').value = found.nombre;
@@ -623,24 +355,16 @@
         { ocuId: 'sab_ocu', tarId: 'sab_tar', pctId: 'pctSab', barId: 'barSab', revId: 'revSab' },
         { ocuId: 'dom_ocu', tarId: 'dom_tar', pctId: 'pctDom', barId: 'barDom', revId: 'revDom' }
       ];
-
-      let totalOcu = 0;
-      let totalPond = 0;
-      let overCapacity = false;
-
+      let totalOcu = 0, totalPond = 0, overCapacity = false;
       dias.forEach((d) => {
         const o = Math.max(0, Number(document.getElementById(d.ocuId).value || 0));
         const t = Math.max(0, Number(document.getElementById(d.tarId).value || 0));
         const rawPct = hab > 0 ? (o / hab) * 100 : 0;
         if (hab > 0 && o > hab) overCapacity = true;
-
-        totalOcu += o;
-        totalPond += o * t;
-
+        totalOcu += o; totalPond += o * t;
         const pctEl = document.getElementById(d.pctId);
         const barEl = document.getElementById(d.barId);
         const revEl = document.getElementById(d.revId);
-
         if (pctEl) pctEl.textContent = `${rawPct.toFixed(2)}%`;
         if (barEl) {
           barEl.style.width = `${Math.min(100, rawPct)}%`;
@@ -648,29 +372,17 @@
         }
         if (revEl) revEl.textContent = fmtMXN(o * t);
       });
-
       const ocuFinde = hab > 0 ? (totalOcu / (hab * 3)) * 100 : 0;
       const adrPond = totalOcu > 0 ? totalPond / totalOcu : 0;
-
       document.getElementById('kpiOcu').textContent = `${ocuFinde.toFixed(2)}%`;
       document.getElementById('kpiNoches').textContent = totalOcu.toLocaleString('es-MX');
       document.getElementById('kpiAdr').textContent = fmtMXN(adrPond);
       document.getElementById('kpiRev').textContent = fmtMXN(totalPond);
-
       const statusEl = document.getElementById('previewStatus');
-      if (overCapacity) {
-        statusEl.textContent = 'Revisa: ocupadas > total';
-        statusEl.className = 'pill err';
-      } else if (!hotelSel) {
-        statusEl.textContent = 'Selecciona un hotel';
-        statusEl.className = 'pill warn';
-      } else if (totalOcu === 0) {
-        statusEl.textContent = 'Listo para capturar';
-        statusEl.className = 'pill';
-      } else {
-        statusEl.textContent = 'Listo para revisar';
-        statusEl.className = 'pill ok';
-      }
+      if (overCapacity) { statusEl.textContent = 'Revisa: ocupadas > total'; statusEl.className = 'pill err'; }
+      else if (!hotelSel) { statusEl.textContent = 'Selecciona un hotel'; statusEl.className = 'pill warn'; }
+      else if (totalOcu === 0) { statusEl.textContent = 'Listo para capturar'; statusEl.className = 'pill'; }
+      else { statusEl.textContent = 'Listo para revisar'; statusEl.className = 'pill ok'; }
     }
 
     ['habTotales', 'vie_ocu', 'vie_tar', 'sab_ocu', 'sab_tar', 'dom_ocu', 'dom_tar'].forEach((id) => {
@@ -678,28 +390,10 @@
     });
     actualizarEtiquetasFecha();
 
-    async function cargarCatalogo() {
-      try {
-        const res = await fetch(ENDPOINT);
-        const data = await res.json();
-        if (!data.ok) return;
-        catalogo = data.hoteles || [];
-        document.getElementById('listaHoteles').innerHTML = catalogo
-          .map((h) => `<option value="${h.nombre} (${h.hotel_id})"></option>`)
-          .join('');
-        poblarSelectorAdmin();
-      } catch (_) {}
-    }
-
     function resolverHotelDesdeInput() {
       const val = document.getElementById('buscarHotel').value.trim().toLowerCase();
       if (!val) return null;
-      return catalogo.find(
-        (h) =>
-          `${h.nombre} (${h.hotel_id})`.toLowerCase() === val ||
-          h.nombre.toLowerCase() === val ||
-          h.hotel_id.toLowerCase() === val
-      ) || null;
+      return catalogo.find(h => `${h.nombre} (${h.hotel_id})`.toLowerCase() === val || h.nombre.toLowerCase() === val || h.hotel_id.toLowerCase() === val) || null;
     }
 
     document.getElementById('buscarHotel').addEventListener('input', () => {
@@ -707,8 +401,7 @@
       if (!hotelSel) {
         document.getElementById('hotelNombre').textContent = '—';
         document.getElementById('hotelCat').textContent = '—';
-        calcDias();
-        return;
+        calcDias(); return;
       }
       document.getElementById('hotelNombre').textContent = `${hotelSel.nombre} (${hotelSel.hotel_id})`;
       document.getElementById('hotelCat').textContent = hotelSel.categoria_ciudad || 'Sin clasificar';
@@ -718,68 +411,65 @@
 
     cargarCatalogo();
 
+    document.getElementById('btnAdmin').onclick = () => {
+      if (adminAuth.user && adminAuth.key) { cargarCatalogoAdmin(); dlgAdmin.showModal(); return; }
+      document.getElementById('login_user').value = '';
+      document.getElementById('login_key').value = '';
+      document.getElementById('login_msg').style.display = 'none';
+      dlgLogin.showModal();
+    };
+    document.getElementById('btnCloseLogin').onclick = () => dlgLogin.close();
+    document.getElementById('btnCloseAdmin').onclick = () => dlgAdmin.close();
+    document.getElementById('btnLogout').onclick = () => { adminAuth = { user: '', key: '' }; dlgAdmin.close(); };
+    document.getElementById('btnCloseConfirm').onclick = () => dlgConfirm.close();
+    document.getElementById('btnCancelConfirm').onclick = () => dlgConfirm.close();
+
+    document.getElementById('btnLogin').onclick = async () => {
+      const user = document.getElementById('login_user').value.trim();
+      const key = document.getElementById('login_key').value.trim();
+      const lm = document.getElementById('login_msg');
+      lm.style.display = 'none';
+      if (!user || !key) { showMsg(lm, 'Escribe usuario y contraseña.', 'err'); return; }
+      try {
+        const json = await postJson({ action: 'verify_admin', admin_user: user, admin_key: key });
+        if (!json.ok) throw new Error(json.error || 'Credenciales inválidas.');
+        adminAuth = { user, key };
+        dlgLogin.close();
+        await cargarCatalogoAdmin();
+        dlgAdmin.showModal();
+      } catch (err) { showMsg(lm, `Error: ${err.message}`, 'err'); }
+    };
+
     const btnEnviar = document.getElementById('btnEnviar');
     const btnConfirmSend = document.getElementById('btnConfirmSend');
 
     btnEnviar.addEventListener('click', () => {
       const msg = document.getElementById('msg');
-      msg.className = 'msg';
       msg.style.display = 'none';
-
       hotelSel = hotelSel || resolverHotelDesdeInput();
-      if (!hotelSel) {
-        msg.textContent = 'Error: Selecciona un hotel válido de la lista.';
-        msg.className = 'msg err';
-        return;
-      }
-
+      if (!hotelSel) { showMsg(msg, 'Error: Selecciona un hotel válido de la lista.', 'err'); return; }
       const tokenVal = document.getElementById('token').value.trim();
       const fechaCorte = fechaInput.value;
       const hab = Number(document.getElementById('habTotales').value);
-      const vieO = Number(document.getElementById('vie_ocu').value);
-      const sabO = Number(document.getElementById('sab_ocu').value);
-      const domO = Number(document.getElementById('dom_ocu').value);
-      const vieT = Number(document.getElementById('vie_tar').value || 0);
-      const sabT = Number(document.getElementById('sab_tar').value || 0);
-      const domT = Number(document.getElementById('dom_tar').value || 0);
-
-      if (!tokenVal || !fechaCorte || hab <= 0 || [vieO, sabO, domO].some((n) => Number.isNaN(n) || n < 0)) {
-        msg.textContent = 'Error: Revisa token, fecha de corte, total de habitaciones y ocupadas.';
-        msg.className = 'msg err';
-        return;
+      const vieO = Number(document.getElementById('vie_ocu').value), sabO = Number(document.getElementById('sab_ocu').value), domO = Number(document.getElementById('dom_ocu').value);
+      const vieT = Number(document.getElementById('vie_tar').value || 0), sabT = Number(document.getElementById('sab_tar').value || 0), domT = Number(document.getElementById('dom_tar').value || 0);
+      if (!tokenVal || !fechaCorte || hab <= 0 || [vieO, sabO, domO].some(n => Number.isNaN(n) || n < 0)) {
+        showMsg(msg, 'Error: Revisa token, fecha, total de habitaciones y ocupadas.', 'err'); return;
       }
-
-      if ([vieO, sabO, domO].some((o) => o > hab)) {
-        msg.textContent = 'Error: Algún día supera el total de habitaciones del hotel.';
-        msg.className = 'msg err';
-        return;
+      if ([vieO, sabO, domO].some(o => o > hab)) {
+        showMsg(msg, 'Error: Algún día supera el total de habitaciones.', 'err'); return;
       }
-
-      pendingPayload = {
-        action: 'report_weekend',
-        hotel_id: hotelSel.hotel_id,
-        token: tokenVal,
-        fecha_corte: fechaCorte,
-        fechas: { vie: fechaCorte, sab: addDaysISO(fechaCorte, 1), dom: addDaysISO(fechaCorte, 2) },
-        hab_totales: hab,
-        vie: { ocu: vieO, tar: vieT },
-        sab: { ocu: sabO, tar: sabT },
-        dom: { ocu: domO, tar: domT }
-      };
-
-      const pct = (o) => `${((o / hab) * 100).toFixed(2)}%`;
+      pendingPayload = { action: 'report_weekend', hotel_id: hotelSel.hotel_id, token: tokenVal, fecha_corte: fechaCorte, hab_totales: hab, vie: { ocu: vieO, tar: vieT }, sab: { ocu: sabO, tar: sabT }, dom: { ocu: domO, tar: domT } };
+      const pct = o => `${((o / hab) * 100).toFixed(2)}%`;
       const totalOcu = vieO + sabO + domO;
       const totalRev = (vieO * vieT) + (sabO * sabT) + (domO * domT);
-      const adrPond = totalOcu > 0 ? totalRev / totalOcu : 0;
-
-      document.getElementById('confirmSub').textContent =
-        `${hotelSel.nombre} (${hotelSel.hotel_id}) · Corte ${fechaCorte} · ${hab} hab.`;
+      document.getElementById('confirmSub').textContent = `${hotelSel.nombre} (${hotelSel.hotel_id}) · Corte ${fechaCorte} · ${hab} hab.`;
       document.getElementById('confirmDays').innerHTML = `
         <div class="confirm-box"><strong>Viernes</strong><br>${vieO}/${hab} (${pct(vieO)})<br>ADR ${fmtMXN(vieT)}</div>
         <div class="confirm-box"><strong>Sábado</strong><br>${sabO}/${hab} (${pct(sabO)})<br>ADR ${fmtMXN(sabT)}</div>
         <div class="confirm-box"><strong>Domingo</strong><br>${domO}/${hab} (${pct(domO)})<br>ADR ${fmtMXN(domT)}</div>
       `;
-      document.getElementById('confAdr').textContent = fmtMXN(adrPond);
+      document.getElementById('confAdr').textContent = fmtMXN(totalOcu > 0 ? totalRev / totalOcu : 0);
       document.getElementById('confRev').textContent = fmtMXN(totalRev);
       dlgConfirm.showModal();
     });
@@ -787,234 +477,95 @@
     btnConfirmSend.addEventListener('click', async () => {
       if (!pendingPayload) return;
       const msg = document.getElementById('msg');
-      msg.className = 'msg';
       msg.style.display = 'none';
-
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 12000);
-
-      btnConfirmSend.disabled = true;
-      btnEnviar.disabled = true;
-      btnEnviar.textContent = 'Enviando...';
-
+      btnConfirmSend.disabled = true; btnEnviar.disabled = true; btnEnviar.textContent = 'Enviando...';
       try {
-        const res = await fetch(ENDPOINT, {
-          method: 'POST',
-          redirect: 'follow',
-          signal: controller.signal,
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(pendingPayload)
-        });
-        const raw = await res.text();
-        let json;
-        try { json = JSON.parse(raw); } catch (_) {
-          throw new Error('Respuesta no JSON: ' + raw.slice(0, 140));
-        }
+        const json = await postJson(pendingPayload, 18000);
         if (!json.ok) throw new Error(json.error || 'Error al guardar.');
         dlgConfirm.close();
-        msg.textContent = `Listo · Guardado (${json.reporte_id}) · Vie ${json.pct.vie}% · Sáb ${json.pct.sab}% · Dom ${json.pct.dom}%`;
-        msg.className = 'msg ok';
+        showMsg(msg, `Listo · Guardado (${json.reporte_id}) · Vie ${json.pct.vie}% · Sáb ${json.pct.sab}% · Dom ${json.pct.dom}%`, 'ok');
       } catch (err) {
         dlgConfirm.close();
-        msg.textContent = err.name === 'AbortError'
-          ? 'Error: Tiempo agotado (12s) esperando a Apps Script.'
-          : `Error: ${err.message}`;
-        msg.className = 'msg err';
+        showMsg(msg, err.name === 'AbortError' ? 'Error: Tiempo agotado esperando a Apps Script.' : `Error: ${err.message}`, 'err');
       } finally {
-        clearTimeout(timer);
-        btnConfirmSend.disabled = false;
-        btnEnviar.disabled = false;
-        btnEnviar.textContent = 'Revisar y enviar ocupación';
+        btnConfirmSend.disabled = false; btnEnviar.disabled = false; btnEnviar.textContent = 'Revisar y enviar ocupación';
       }
     });
 
     document.getElementById('adm_save').onclick = async () => {
-      const m = document.getElementById('adm_msg');
-      m.className = 'msg';
-      m.style.display = 'none';
+      const m = document.getElementById('adm_msg'); m.style.display = 'none';
       try {
-        const res = await fetch(ENDPOINT, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'upsert_hotel',
-            admin_user: adminAuth.user,
-            admin_key: adminAuth.key,
-            hotel_id: document.getElementById('adm_id').value.trim(),
-            nombre: document.getElementById('adm_nom').value.trim(),
-            habitaciones_totales: Number(document.getElementById('adm_hab').value),
-            categoria_ciudad: document.getElementById('adm_cat').value
-          })
+        const json = await postJson({
+          action: 'upsert_hotel', admin_user: adminAuth.user, admin_key: adminAuth.key,
+          hotel_id: document.getElementById('adm_id').value.trim(),
+          nombre: document.getElementById('adm_nom').value.trim(),
+          habitaciones_totales: Number(document.getElementById('adm_hab').value),
+          categoria_ciudad: document.getElementById('adm_cat').value
         });
-        const json = await res.json();
         if (!json.ok) throw new Error(json.error || 'Error al guardar');
-        m.textContent = `Listo · Guardado ${json.hotel_id} · Token: ${json.token}`;
-        m.className = 'msg ok';
-        cargarCatalogo();
-      } catch (err) {
-        m.textContent = `Error: ${err.message}`;
-        m.className = 'msg err';
-      }
+        showMsg(m, `Listo · Guardado ${json.hotel_id} · Token: ${json.token}`, 'ok');
+        await Promise.all([cargarCatalogo(), cargarCatalogoAdmin()]);
+      } catch (err) { showMsg(m, `Error: ${err.message}`, 'err'); }
     };
 
     document.getElementById('adm_delete').onclick = async () => {
-      const selVal = document.getElementById('adm_select_hotel').value.trim();
-      const id = selVal || document.getElementById('adm_id').value.trim();
-      const m = document.getElementById('adm_msg');
-      m.className = 'msg';
-      m.style.display = 'none';
-      if (!id) {
-        m.textContent = 'Selecciona un hotel en la lista o escribe su ID.';
-        m.className = 'msg err';
-        return;
-      }
-      if (!confirm(`¿Dar de baja / eliminar el hotel ${id} del catálogo activo?`)) return;
+      const id = document.getElementById('adm_select_hotel').value.trim() || document.getElementById('adm_id').value.trim();
+      const m = document.getElementById('adm_msg'); m.style.display = 'none';
+      if (!id) { showMsg(m, 'Selecciona un hotel en la lista o escribe su ID.', 'err'); return; }
+      if (!confirm(`¿Dar de baja el hotel ${id} del catálogo activo?`)) return;
       try {
-        const res = await fetch(ENDPOINT, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'delete_hotel',
-            admin_user: adminAuth.user,
-            admin_key: adminAuth.key,
-            hotel_id: id
-          })
-        });
-        const json = await res.json();
-        if (!json.ok) throw new Error(json.error || 'Error al eliminar');
-        m.textContent = `Listo · Hotel ${json.hotel_id} dado de baja del catálogo.`;
-        m.className = 'msg ok';
-        document.getElementById('adm_select_hotel').value = '';
-        cargarCatalogo();
-      } catch (err) {
-        m.textContent = `Error: ${err.message}`;
-        m.className = 'msg err';
-      }
+        const json = await postJson({ action: 'delete_hotel', admin_user: adminAuth.user, admin_key: adminAuth.key, hotel_id: id });
+        if (!json.ok) throw new Error(json.error || 'Error al dar de baja');
+        showMsg(m, `Listo · Hotel ${json.hotel_id} dado de baja.`, 'ok');
+        await Promise.all([cargarCatalogo(), cargarCatalogoAdmin()]);
+      } catch (err) { showMsg(m, `Error: ${err.message}`, 'err'); }
     };
 
     document.getElementById('btn_ver_rep').onclick = async () => {
       const fecha = document.getElementById('rep_fecha').value;
-      const u = encodeURIComponent(adminAuth.user || '');
-      const k = encodeURIComponent(adminAuth.key || '');
-      const qsCat = `view=reporte_categorias_finde&fecha_corte=${encodeURIComponent(fecha)}&admin_user=${u}&admin_key=${k}`;
-      const qsHot = `view=reporte_hoteles_finde&fecha_corte=${encodeURIComponent(fecha)}&admin_user=${u}&admin_key=${k}`;
-      document.getElementById('btn_csv_rep').href = `${ENDPOINT}?${qsCat}&format=csv`;
-
-      const [resCat, resHot] = await Promise.all([
-        fetch(`${ENDPOINT}?${qsCat}`),
-        fetch(`${ENDPOINT}?${qsHot}`)
-      ]);
-      const jsonCat = await resCat.json();
-      const jsonHot = await resHot.json();
-
-      if (!jsonCat.ok && !jsonHot.ok) {
-        document.getElementById('rep_box').textContent = jsonCat.error || jsonHot.error || 'Sin datos.';
-        return;
-      }
-
-      const catRows = jsonCat.rows || [];
-      const hoteles = jsonHot.hoteles || [];
-      const tot = jsonHot.totales || { hoteles_count: 0, hab_totales: 0, noches: 0, ocu_finde_pct: 0, adr_pond: 0, ingreso_est: 0 };
-
+      const qs = `view=reporte_completo&fecha_corte=${encodeURIComponent(fecha)}&admin_user=${encodeURIComponent(adminAuth.user)}&admin_key=${encodeURIComponent(adminAuth.key)}`;
+      document.getElementById('btn_csv_rep').href = `${ENDPOINT}?${qs}&format=csv`;
+      const json = await (await fetch(`${ENDPOINT}?${qs}`)).json();
+      if (!json.ok) { document.getElementById('rep_box').textContent = json.error || 'Sin datos.'; return; }
+      const catRows = json.rows || [], hoteles = json.hoteles || [];
+      const tot = json.totales || { hoteles_count: 0, hab_totales: 0, noches: 0, ocu_finde_pct: 0, adr_pond: 0, ingreso_est: 0 };
       lastReportData = { fecha, catRows, hoteles, tot };
-
-      const bannerHtml = `
+      document.getElementById('rep_box').innerHTML = `
         <div class="total-banner">
           <span><strong>Total general estimado:</strong> ${fmtMXN(tot.ingreso_est)} MXN</span>
           <span><strong>Hoteles:</strong> ${tot.hoteles_count}</span>
           <span><strong>Ocupación finde:</strong> ${tot.ocu_finde_pct}%</span>
           <span><strong>ADR ponderado:</strong> ${fmtMXN(tot.adr_pond)}</span>
         </div>
+        ${hoteles.length ? `<h4 style="margin:14px 0 4px;">Estimado de entrada por hotel</h4><table><thead><tr><th>Hotel</th><th>Categoría</th><th>Ocu. finde</th><th>ADR</th><th>Ingreso est.</th></tr></thead><tbody>${hoteles.map(h => `<tr><td>${h.nombre} (${h.hotel_id})</td><td>${h.categoria}</td><td>${h.ocu_finde_pct}%</td><td>${fmtMXN(h.adr_pond)}</td><td><strong>${fmtMXN(h.ingreso_est)}</strong></td></tr>`).join('')}</tbody></table>` : '<p style="color:var(--muted);margin-top:10px;">Sin reportes individuales en esta fecha.</p>'}
+        ${catRows.length ? `<h4 style="margin:16px 0 4px;">Consolidado por categoría</h4><table><thead><tr><th>Categoría</th><th>Hoteles</th><th>Vie % / $</th><th>Sáb % / $</th><th>Dom % / $</th></tr></thead><tbody>${catRows.map(r => `<tr><td>${r[1]}</td><td>${r[2]}</td><td>${r[4]}% / ${fmtMXN(r[5])}</td><td>${r[6]}% / ${fmtMXN(r[7])}</td><td>${r[8]}% / ${fmtMXN(r[9])}</td></tr>`).join('')}</tbody></table>` : ''}
       `;
-
-      const hotelesHtml = hoteles.length
-        ? `<h4 style="margin:14px 0 4px;">Estimado de entrada por hotel</h4>
-           <table><thead><tr><th>Hotel</th><th>Categoría</th><th>Ocu. finde</th><th>ADR</th><th>Ingreso est.</th></tr></thead><tbody>` +
-           hoteles.map(h => `<tr>
-             <td>${h.nombre} (${h.hotel_id})</td>
-             <td>${h.categoria}</td>
-             <td>${h.ocu_finde_pct}%</td>
-             <td>${fmtMXN(h.adr_pond)}</td>
-             <td><strong>${fmtMXN(h.ingreso_est)}</strong></td>
-           </tr>`).join('') +
-           `</tbody></table>`
-        : '<p style="color:var(--muted);margin-top:10px;">Sin reportes individuales en esta fecha.</p>';
-
-      const catHtml = catRows.length
-        ? `<h4 style="margin:16px 0 4px;">Consolidado por categoría</h4>
-           <table><thead><tr><th>Categoría</th><th>Hoteles</th><th>Vie % / $</th><th>Sáb % / $</th><th>Dom % / $</th></tr></thead><tbody>` +
-           catRows.map(r => `<tr>
-             <td>${r[1]}</td><td>${r[2]}</td>
-             <td>${r[4]}% / ${fmtMXN(r[5])}</td>
-             <td>${r[6]}% / ${fmtMXN(r[7])}</td>
-             <td>${r[8]}% / ${fmtMXN(r[9])}</td>
-           </tr>`).join('') +
-           `</tbody></table>`
-        : '';
-
-      document.getElementById('rep_box').innerHTML = bannerHtml + hotelesHtml + catHtml;
     };
 
     document.getElementById('btn_pdf_rep').onclick = () => {
-      if (!lastReportData) {
-        const m = document.getElementById('adm_msg');
-        m.textContent = 'Primero genera el reporte para exportarlo a PDF.';
-        m.className = 'msg err';
-        return;
-      }
+      if (!lastReportData) { showMsg(document.getElementById('adm_msg'), 'Primero genera el reporte para exportarlo a PDF.', 'err'); return; }
       const { fecha, hoteles, catRows, tot } = lastReportData;
-      const printEl = document.getElementById('printSheet');
-      printEl.innerHTML = `
+      document.getElementById('printSheet').innerHTML = `
         <h2>Visit San Miguel · Reporte Hotelero Fin de Semana</h2>
         <p>Fecha de corte: <strong>${fecha}</strong> · Total general estimado: <strong>${fmtMXN(tot.ingreso_est)} MXN</strong> · Ocupación: <strong>${tot.ocu_finde_pct}%</strong> · ADR: <strong>${fmtMXN(tot.adr_pond)}</strong></p>
         <h3>Estimado de entrada por hotel</h3>
-        <table><thead><tr><th>Hotel</th><th>Categoría</th><th>Ocu. finde</th><th>ADR</th><th>Ingreso est.</th></tr></thead><tbody>` +
-        hoteles.map(h => `<tr><td>${h.nombre} (${h.hotel_id})</td><td>${h.categoria}</td><td>${h.ocu_finde_pct}%</td><td>${fmtMXN(h.adr_pond)}</td><td>${fmtMXN(h.ingreso_est)}</td></tr>`).join('') +
-        `</tbody></table>
+        <table><thead><tr><th>Hotel</th><th>Categoría</th><th>Ocu. finde</th><th>ADR</th><th>Ingreso est.</th></tr></thead><tbody>${hoteles.map(h => `<tr><td>${h.nombre} (${h.hotel_id})</td><td>${h.categoria}</td><td>${h.ocu_finde_pct}%</td><td>${fmtMXN(h.adr_pond)}</td><td>${fmtMXN(h.ingreso_est)}</td></tr>`).join('')}</tbody></table>
         <h3>Consolidado por categoría</h3>
-        <table><thead><tr><th>Categoría</th><th>Hoteles</th><th>Vie % / $</th><th>Sáb % / $</th><th>Dom % / $</th></tr></thead><tbody>` +
-        catRows.map(r => `<tr><td>${r[1]}</td><td>${r[2]}</td><td>${r[4]}% / ${fmtMXN(r[5])}</td><td>${r[6]}% / ${fmtMXN(r[7])}</td><td>${r[8]}% / ${fmtMXN(r[9])}</td></tr>`).join('') +
-        `</tbody></table>
+        <table><thead><tr><th>Categoría</th><th>Hoteles</th><th>Vie % / $</th><th>Sáb % / $</th><th>Dom % / $</th></tr></thead><tbody>${catRows.map(r => `<tr><td>${r[1]}</td><td>${r[2]}</td><td>${r[4]}% / ${fmtMXN(r[5])}</td><td>${r[6]}% / ${fmtMXN(r[7])}</td><td>${r[8]}% / ${fmtMXN(r[9])}</td></tr>`).join('')}</tbody></table>
       `;
       window.print();
     };
 
     document.getElementById('btn_mail_rep').onclick = async () => {
-      const m = document.getElementById('adm_msg');
+      const m = document.getElementById('adm_msg'); m.style.display = 'none';
       const to = document.getElementById('rep_email').value.trim();
       const fecha = document.getElementById('rep_fecha').value;
-      m.className = 'msg';
-      m.style.display = 'none';
-
-      if (!to) {
-        m.textContent = 'Error: Escribe el correo destino.';
-        m.className = 'msg err';
-        return;
-      }
-
+      if (!to) { showMsg(m, 'Error: Escribe el correo destino.', 'err'); return; }
       try {
-        const res = await fetch(ENDPOINT, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            action: 'email_report',
-            admin_user: adminAuth.user,
-            admin_key: adminAuth.key,
-            fecha_corte: fecha,
-            to
-          })
-        });
-        const json = await res.json();
+        const json = await postJson({ action: 'email_report', admin_user: adminAuth.user, admin_key: adminAuth.key, fecha_corte: fecha, to }, 20000);
         if (!json.ok) throw new Error(json.error || 'No se pudo enviar el correo.');
-        m.textContent = `Listo · Reporte enviado a ${json.sent_to}`;
-        m.className = 'msg ok';
-      } catch (err) {
-        m.textContent = `Error: ${err.message}`;
-        m.className = 'msg err';
-      }
+        showMsg(m, json.pdf_warning ? `Enviado a ${json.sent_to} (CSV; aviso PDF: ${json.pdf_warning})` : `Listo · Reporte enviado a ${json.sent_to}`, 'ok');
+      } catch (err) { showMsg(m, `Error: ${err.message}`, 'err'); }
     };
   </script>
 </body>
