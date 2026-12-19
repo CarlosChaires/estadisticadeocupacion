@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Registro Fin de Semana · Visit San Miguel</title>
+  <style>
+    :root {
+      --bg: #faf7f2;
+      --surface: #ffffff;
+      --ink: #1f1d1a;
+      --muted: #665f57;
+      --line: #e5ddd2;
+      --accent: #9c3d54;
+      --soft: #f3ede4;
+      --ok-bg: #edf7f1;
+      --ok-ink: #1b6b43;
+      --err-bg: #fdf0f0;
+      --err-ink: #9e2a2b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1.5;
+    }
+    .sans { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+    header, footer { background: var(--surface); padding: 18px 24px; }
+    header { border-bottom: 1px solid var(--line); }
+    footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; }
+    .inner { max-width: 940px; margin: 0 auto; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-logo { height: 42px; width: auto; object-fit: contain; display: block; }
+    .mark {
+      border: 1.5px solid var(--ink);
+      padding: 5px 10px;
+      font-weight: 700;
+      letter-spacing: .12em;
+    }
+    main { padding: 30px 24px 48px; }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .grid-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1.1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .inv-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+      background: var(--soft);
+      padding: 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+    }
+    .days-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .day-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .day-box strong {
+      display: block;
+      font-size: .82rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+    .day-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    @media (max-width: 760px) {
+      .grid-top, .inv-bar, .days-grid { grid-template-columns: 1fr; }
+    }
+    label {
+      display: block;
+      font-size: .74rem;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--soft);
+      color: var(--ink);
+      padding: 9px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: .9rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+      width: 100%;
+      padding: 12px;
+      margin-top: 16px;
+    }
+    .msg {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      display: none;
+      font-size: .92rem;
+    }
+    .msg.ok { display: block; background: var(--ok-bg); color: var(--ok-ink); }
+    .msg.err { display: block; background: var(--err-bg); color: var(--err-ink); }
+    .admin-trigger {
+      margin-top: 16px;
+      background: none;
+      border: 1px dashed var(--line);
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: .84rem;
+      cursor: pointer;
+    }
+    .admin-trigger:hover { color: var(--ink); border-color: var(--muted); }
+    dialog {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 22px;
+      max-width: 820px;
+      width: 95%;
+      background: var(--surface);
+      color: var(--ink);
+    }
+    dialog::backdrop { background: rgba(31, 29, 26, .45); }
+    table { width: 100%; border-collapse: collapse; font-size: .84rem; margin-top: 10px; }
+    th, td { padding: 7px 5px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { color: var(--muted); font-size: .72rem; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <header class="sans">
+    <div class="inner" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
+      <div class="brand">
+        <!-- Reemplaza src con tu logo cuando lo tengas alojado; si falla, se muestra SMA -->
+        <img
+          src="TU_URL_DE_LOGO"
+          alt="Logo San Miguel de Allende"
+          class="brand-logo"
+          onerror="this.style.display='none';document.getElementById('fallbackMark').style.display='inline-block';"
+        />
+        <span id="fallbackMark" class="mark" style="display:none;">SMA</span>
+        <div>
+          <strong>Visit San Miguel · Estadística Hotelera</strong>
+          <div style="font-size:.8rem;color:var(--muted);">Ocupación y tarifa de fin de semana por hotel</div>
+        </div>
+      </div>
+      <a href="https://www.visitsanmiguel.travel/" target="_blank" rel="noopener" style="color:var(--ink);font-size:.85rem;">visitsanmiguel.travel</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="inner">
+      <h1 style="margin:0 0 6px;font-weight:600;">Registro de fin de semana</h1>
+      <p style="margin:0 0 16px;color:var(--muted);font-size:.92rem;">
+        Busca tu hotel, ingresa tu token, elige la fecha de corte (viernes) y reporta ocupadas y tarifa.
+      </p>
+
+      <section class="panel sans">
+        <form id="f">
+          <div class="grid-top">
+            <div>
+              <label for="buscarHotel">Buscar hotel</label>
+              <input id="buscarHotel" list="listaHoteles" placeholder="Ej. Casa 1810, Amatte..." required />
+              <datalist id="listaHoteles"></datalist>
+            </div>
+            <div>
+              <label for="token">Token</label>
+              <input id="token" type="password" required placeholder="Clave asignada" />
+            </div>
+            <div>
+              <label for="fechaCorte">Corte (viernes)</label>
+              <input id="fechaCorte" type="date" required />
+            </div>
+          </div>
+
+          <div class="inv-bar">
+            <div>
+              <label>Hotel seleccionado</label>
+              <strong id="hotelNombre">—</strong>
+            </div>
+            <div>
+              <label>Categoría (interna)</label>
+              <strong id="hotelCat">—</strong>
+            </div>
+            <div>
+              <label for="habTotales">Total habitaciones</label>
+              <input id="habTotales" type="number" min="1" required placeholder="Ej. 37" />
+            </div>
+          </div>
+
+          <div class="days-grid">
+            <div class="day-box">
+              <strong id="lblVie">Viernes · <span id="pctVie">0.00%</span></strong>
+              <div class="day-inputs">
+                <div><label for="vie_ocu">Ocupadas</label><input id="vie_ocu" type="number" min="0" required /></div>
+                <div><label for="vie_tar">Tarifa MXN</label><input id="vie_tar" type="number" step="0.01" min="0" /></div>
+              </div>
+            </div>
+            <div class="day-box">
+              <strong id="lblSab">Sábado · <span id="pctSab">0.00%</span></strong>
+              <div class="day-inputs">
+                <div><label for="sab_ocu">Ocupadas</label><input id="sab_ocu" type="number" min="0" required /></div>
+                <div><label for="sab_tar">Tarifa MXN</label><input id="sab_tar" type="number" step="0.01" min="0" /></div>
+              </div>
+            </div>
+            <div class="day-box">
+              <strong id="lblDom">Domingo · <span id="pctDom">0.00%</span></strong>
+              <div class="day-inputs">
+                <div><label for="dom_ocu">Ocupadas</label><input id="dom_ocu" type="number" min="0" required /></div>
+                <div><label for="dom_tar">Tarifa MXN</label><input id="dom_tar" type="number" step="0.01" min="0" /></div>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary">Enviar ocupación del fin de semana</button>
+          <div id="msg" class="msg"></div>
+        </form>
+      </section>
+
+      <div class="sans">
+        <button type="button" class="admin-trigger" id="btnAdmin">🔒 Admin</button>
+      </div>
+    </div>
+  </main>
+
+  <dialog id="dlgAdmin" class="sans">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong>🔒 Admin · Alta / Inventario y Reporte por Categoría</strong>
+      <button type="button" class="btn" id="btnCloseAdmin">✕</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+      <input id="adm_key" type="password" placeholder="Clave admin" />
+      <input id="adm_id" placeholder="ID (SMA-040)" />
+      <input id="adm_nom" placeholder="Nombre hotel" />
+      <input id="adm_hab" type="number" min="1" placeholder="Total hab." />
+      <select id="adm_cat">
+        <option>Gran Turismo / Lujo</option>
+        <option>Boutique</option>
+        <option>Hotel 5 Estrellas</option>
+        <option>Hotel 4 Estrellas</option>
+        <option>Hotel 3 Estrellas</option>
+        <option>Casona / Hacienda</option>
+        <option>Suites / Aparthotel</option>
+        <option>Económico / Posada</option>
+        <option selected>Sin clasificar</option>
+      </select>
+      <button type="button" class="btn btn-primary" style="margin-top:0;" id="adm_save">Guardar</button>
+    </div>
+    <div id="adm_msg" class="msg"></div>
+
+    <hr style="border:0;border-top:1px solid var(--line);margin:16px 0;" />
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+      <input id="rep_fecha" type="date" />
+      <button type="button" class="btn" id="btn_ver_rep">Generar reporte categoría</button>
+      <a class="btn" id="btn_csv_rep" href="#" download="reporte_categorias_finde.csv">Descargar CSV</a>
+    </div>
+    <div id="rep_box" style="overflow-x:auto;"></div>
+  </dialog>
+
+  <footer class="sans">
+    <div class="inner" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+      <span>Oficina de Atención · +52 (415) 152 0900 · informacionturistica@sanmigueldeallende.gob.mx</span>
+      <span>Lun–Sáb 9:00–19:00 · Dom 10:00–17:00</span>
+    </div>
+  </footer>
+
+  <script>
+    const ENDPOINT = 'PEGA_AQUI_TU_URL_DE_APPS_SCRIPT';
+    let catalogo = [];
+    let hotelSel = null;
+
+    const dlgAdmin = document.getElementById('dlgAdmin');
+    const fechaInput = document.getElementById('fechaCorte');
+
+    function addDaysISO(iso, days) {
+      const [y, m, d] = iso.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + days));
+      return dt.toISOString().slice(0, 10);
+    }
+
+    function actualizarEtiquetasFecha() {
+      const base = fechaInput.value;
+      if (!base) return;
+      const sab = addDaysISO(base, 1);
+      const dom = addDaysISO(base, 2);
+      document.getElementById('lblVie').innerHTML = `Viernes (${base.slice(5)}) · <span id="pctVie">0.00%</span>`;
+      document.getElementById('lblSab').innerHTML = `Sábado (${sab.slice(5)}) · <span id="pctSab">0.00%</span>`;
+      document.getElementById('lblDom').innerHTML = `Domingo (${dom.slice(5)}) · <span id="pctDom">0.00%</span>`;
+      calcDias();
+    }
+
+    fechaInput.value = '2026-12-18';
+    document.getElementById('rep_fecha').value = '2026-12-18';
+    fechaInput.addEventListener('change', actualizarEtiquetasFecha);
+
+    document.getElementById('btnAdmin').onclick = () => dlgAdmin.showModal();
+    document.getElementById('btnCloseAdmin').onclick = () => dlgAdmin.close();
+
+    function calcDias() {
+      const hab = Number(document.getElementById('habTotales').value || 0);
+      const pct = (id) => {
+        const o = Number(document.getElementById(id).value || 0);
+        return hab > 0 ? `${((o / hab) * 100).toFixed(2)}%` : '0.00%';
+      };
+      const vEl = document.getElementById('pctVie');
+      const sEl = document.getElementById('pctSab');
+      const dEl = document.getElementById('pctDom');
+      if (vEl) vEl.textContent = pct('vie_ocu');
+      if (sEl) sEl.textContent = pct('sab_ocu');
+      if (dEl) dEl.textContent = pct('dom_ocu');
+    }
+    ['habTotales', 'vie_ocu', 'sab_ocu', 'dom_ocu'].forEach((id) => {
+      document.getElementById(id).addEventListener('input', calcDias);
+    });
+    actualizarEtiquetasFecha();
+
+    async function cargarCatalogo() {
+      try {
+        const res = await fetch(ENDPOINT);
+        const data = await res.json();
+        if (!data.ok) return;
+        catalogo = data.hoteles || [];
+        document.getElementById('listaHoteles').innerHTML = catalogo
+          .map((h) => `<option value="${h.nombre} (${h.hotel_id})"></option>`)
+          .join('');
+      } catch (_) {}
+    }
+
+    document.getElementById('buscarHotel').addEventListener('input', (e) => {
+      const val = e.target.value.trim().toLowerCase();
+      hotelSel = catalogo.find(
+        (h) => `${h.nombre} (${h.hotel_id})`.toLowerCase() === val || h.nombre.toLowerCase() === val
+      ) || null;
+      if (!hotelSel) {
+        document.getElementById('hotelNombre').textContent = '—';
+        document.getElementById('hotelCat').textContent = '—';
+        return;
+      }
+      document.getElementById('hotelNombre').textContent = `${hotelSel.nombre} (${hotelSel.hotel_id})`;
+      document.getElementById('hotelCat').textContent = hotelSel.categoria_ciudad || 'Sin clasificar';
+      document.getElementById('habTotales').value = hotelSel.habitaciones_totales || '';
+      calcDias();
+    });
+
+    cargarCatalogo();
+
+    document.getElementById('f').onsubmit = async (e) => {
+      e.preventDefault();
+      const msg = document.getElementById('msg');
+      msg.className = 'msg';
+      msg.style.display = 'none';
+
+      if (!hotelSel) {
+        msg.textContent = 'Elige un hotel válido de la lista.';
+        msg.className = 'msg err';
+        return;
+      }
+
+      const fechaCorte = fechaInput.value;
+      const hab = Number(document.getElementById('habTotales').value);
+      const payload = {
+        action: 'report_weekend',
+        hotel_id: hotelSel.hotel_id,
+        token: document.getElementById('token').value,
+        fecha_corte: fechaCorte,
+        fechas: { vie: fechaCorte, sab: addDaysISO(fechaCorte, 1), dom: addDaysISO(fechaCorte, 2) },
+        hab_totales: hab,
+        vie: { ocu: Number(document.getElementById('vie_ocu').value), tar: Number(document.getElementById('vie_tar').value || 0) },
+        sab: { ocu: Number(document.getElementById('sab_ocu').value), tar: Number(document.getElementById('sab_tar').value || 0) },
+        dom: { ocu: Number(document.getElementById('dom_ocu').value), tar: Number(document.getElementById('dom_tar').value || 0) }
+      };
+
+      if ([payload.vie.ocu, payload.sab.ocu, payload.dom.ocu].some((o) => o > hab)) {
+        msg.textContent = 'Algún día supera el total de habitaciones del hotel.';
+        msg.className = 'msg err';
+        return;
+      }
+
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Error al guardar');
+        msg.textContent = `Guardado (${json.reporte_id}) · Vie ${json.pct.vie}% · Sáb ${json.pct.sab}% · Dom ${json.pct.dom}%`;
+        msg.className = 'msg ok';
+      } catch (err) {
+        msg.textContent = `Error: ${err.message}`;
+        msg.className = 'msg err';
+      }
+    };
+
+    document.getElementById('adm_save').onclick = async () => {
+      const m = document.getElementById('adm_msg');
+      m.className = 'msg';
+      m.style.display = 'none';
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'upsert_hotel',
+            admin_key: document.getElementById('adm_key').value,
+            hotel_id: document.getElementById('adm_id').value.trim(),
+            nombre: document.getElementById('adm_nom').value.trim(),
+            habitaciones_totales: Number(document.getElementById('adm_hab').value),
+            categoria_ciudad: document.getElementById('adm_cat').value
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Error al guardar');
+        m.textContent = `Guardado ${json.hotel_id} · Token: ${json.token}`;
+        m.className = 'msg ok';
+        cargarCatalogo();
+      } catch (err) {
+        m.textContent = `Error: ${err.message}`;
+        m.className = 'msg err';
+      }
+    };
+
+    document.getElementById('btn_ver_rep').onclick = async () => {
+      const fecha = document.getElementById('rep_fecha').value;
+      const key = encodeURIComponent(document.getElementById('adm_key').value || '');
+      const qs = `view=reporte_categorias_finde&fecha_corte=${encodeURIComponent(fecha)}&admin_key=${key}`;
+      document.getElementById('btn_csv_rep').href = `${ENDPOINT}?${qs}&format=csv`;
+      const res = await fetch(`${ENDPOINT}?${qs}`);
+      const json = await res.json();
+      if (!json.ok || !json.rows?.length) {
+        document.getElementById('rep_box').textContent = json.error || 'Sin datos.';
+        return;
+      }
+      document.getElementById('rep_box').innerHTML =
+        `<table><thead><tr><th>Categoría</th><th>Hoteles</th><th>Vie % / $</th><th>Sáb % / $</th><th>Dom % / $</th></tr></thead><tbody>` +
+        json.rows.map((r) => `<tr>
+          <td>${r[1]}</td><td>${r[2]}</td>
+          <td>${r[4]}% / $${Number(r[5]).toLocaleString('es-MX')}</td>
+          <td>${r[6]}% / $${Number(r[7]).toLocaleString('es-MX')}</td>
+          <td>${r[8]}% / $${Number(r[9]).toLocaleString('es-MX')}</td>
+        </tr>`).join('') +
+        `</tbody></table>`;
+    };
+  </script>
+</body>
+</html>
