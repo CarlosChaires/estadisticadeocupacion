@@ -17,6 +17,7 @@
       --ok-ink: #1b6b43;
       --err-bg: #fdf0f0;
       --err-ink: #9e2a2b;
+      --warn-ink: #9a5b13;
     }
     * { box-sizing: border-box; }
     body {
@@ -80,8 +81,84 @@
       text-transform: uppercase;
     }
     .day-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .bar-track {
+      height: 7px;
+      background: var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width .25s ease, background-color .25s ease;
+    }
+    .day-rev {
+      margin-top: 6px;
+      font-size: .78rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+    }
+    .preview-card {
+      margin-top: 16px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, #fcfaf6 0%, #f6f0e6 100%);
+      border-radius: 12px;
+      padding: 16px;
+    }
+    .preview-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .preview-title {
+      font-size: .82rem;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .pill {
+      font-size: .75rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+    .pill.warn { background: #fff6e8; border-color: #f0cfa0; color: var(--warn-ink); }
+    .pill.err { background: var(--err-bg); border-color: #e5b8b8; color: var(--err-ink); }
+    .pill.ok { background: var(--ok-bg); border-color: #b7dfc9; color: var(--ok-ink); }
+    .kpi-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .kpi span {
+      display: block;
+      font-size: .7rem;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      color: var(--muted);
+    }
+    .kpi strong {
+      font-size: 1.08rem;
+      color: var(--ink);
+    }
     @media (max-width: 760px) {
-      .grid-top, .inv-bar, .days-grid { grid-template-columns: 1fr; }
+      .grid-top, .inv-bar, .days-grid, .kpi-row { grid-template-columns: 1fr; }
     }
     label {
       display: block;
@@ -158,6 +235,20 @@
       color: var(--ink);
     }
     dialog::backdrop { background: rgba(31, 29, 26, .45); }
+    .confirm-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .confirm-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: .84rem;
+    }
+    @media (max-width: 600px) { .confirm-grid { grid-template-columns: 1fr; } }
     table { width: 100%; border-collapse: collapse; font-size: .84rem; margin-top: 10px; }
     th, td { padding: 7px 5px; border-bottom: 1px solid var(--line); text-align: left; }
     th { color: var(--muted); font-size: .72rem; text-transform: uppercase; }
@@ -230,6 +321,8 @@
                 <div><label for="vie_ocu">Ocupadas</label><input id="vie_ocu" type="number" min="0" required /></div>
                 <div><label for="vie_tar">Tarifa MXN</label><input id="vie_tar" type="number" step="0.01" min="0" /></div>
               </div>
+              <div class="bar-track"><div class="bar-fill" id="barVie"></div></div>
+              <div class="day-rev"><span>Ingreso est.</span><strong id="revVie">$0</strong></div>
             </div>
             <div class="day-box">
               <strong id="lblSab">Sábado · <span id="pctSab">0.00%</span></strong>
@@ -237,6 +330,8 @@
                 <div><label for="sab_ocu">Ocupadas</label><input id="sab_ocu" type="number" min="0" required /></div>
                 <div><label for="sab_tar">Tarifa MXN</label><input id="sab_tar" type="number" step="0.01" min="0" /></div>
               </div>
+              <div class="bar-track"><div class="bar-fill" id="barSab"></div></div>
+              <div class="day-rev"><span>Ingreso est.</span><strong id="revSab">$0</strong></div>
             </div>
             <div class="day-box">
               <strong id="lblDom">Domingo · <span id="pctDom">0.00%</span></strong>
@@ -244,10 +339,25 @@
                 <div><label for="dom_ocu">Ocupadas</label><input id="dom_ocu" type="number" min="0" required /></div>
                 <div><label for="dom_tar">Tarifa MXN</label><input id="dom_tar" type="number" step="0.01" min="0" /></div>
               </div>
+              <div class="bar-track"><div class="bar-fill" id="barDom"></div></div>
+              <div class="day-rev"><span>Ingreso est.</span><strong id="revDom">$0</strong></div>
             </div>
           </div>
 
-          <button type="button" id="btnEnviar" class="btn btn-primary">Enviar ocupación del fin de semana</button>
+          <div class="preview-card" id="previewCard">
+            <div class="preview-head">
+              <span class="preview-title">Resumen previo antes de enviar</span>
+              <span class="pill" id="previewStatus">Completa datos para validar</span>
+            </div>
+            <div class="kpi-row">
+              <div class="kpi"><span>Ocupación finde</span><strong id="kpiOcu">0.00%</strong></div>
+              <div class="kpi"><span>Cuartos-noche</span><strong id="kpiNoches">0</strong></div>
+              <div class="kpi"><span>ADR ponderado</span><strong id="kpiAdr">$0</strong></div>
+              <div class="kpi"><span>Ingreso total est.</span><strong id="kpiRev">$0</strong></div>
+            </div>
+          </div>
+
+          <button type="button" id="btnEnviar" class="btn btn-primary">Revisar y enviar ocupación</button>
           <div id="msg" class="msg"></div>
         </form>
       </section>
@@ -257,6 +367,23 @@
       </div>
     </div>
   </main>
+
+  <dialog id="dlgConfirm" class="sans" style="max-width:520px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+      <strong>Confirmar envío de ocupación</strong>
+      <button type="button" class="btn" id="btnCloseConfirm">✕</button>
+    </div>
+    <p id="confirmSub" style="margin:0;color:var(--muted);font-size:.88rem;"></p>
+    <div class="confirm-grid" id="confirmDays"></div>
+    <div style="display:flex;justify-content:space-between;font-size:.9rem;padding:8px 0;border-top:1px solid var(--line);">
+      <span>ADR ponderado: <strong id="confAdr">$0</strong></span>
+      <span>Ingreso total est.: <strong id="confRev">$0</strong></span>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:12px;">
+      <button type="button" class="btn" style="flex:1;justify-content:center;" id="btnCancelConfirm">Volver a editar</button>
+      <button type="button" class="btn btn-primary" style="flex:1;margin-top:0;" id="btnConfirmSend">Confirmar y enviar</button>
+    </div>
+  </dialog>
 
   <dialog id="dlgLogin" class="sans" style="max-width:420px;">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
@@ -328,7 +455,9 @@
     let catalogo = [];
     let hotelSel = null;
     let adminAuth = { user: '', key: '' };
+    let pendingPayload = null;
 
+    const dlgConfirm = document.getElementById('dlgConfirm');
     const dlgLogin = document.getElementById('dlgLogin');
     const dlgAdmin = document.getElementById('dlgAdmin');
     const fechaInput = document.getElementById('fechaCorte');
@@ -339,14 +468,21 @@
       return dt.toISOString().slice(0, 10);
     }
 
+    function fmtMXN(n) {
+      return `$${Number(n || 0).toLocaleString('es-MX', { maximumFractionDigits: 0 })}`;
+    }
+
     function actualizarEtiquetasFecha() {
       const base = fechaInput.value;
       if (!base) return;
       const sab = addDaysISO(base, 1);
       const dom = addDaysISO(base, 2);
-      document.getElementById('lblVie').innerHTML = `Viernes (${base.slice(5)}) · <span id="pctVie">0.00%</span>`;
-      document.getElementById('lblSab').innerHTML = `Sábado (${sab.slice(5)}) · <span id="pctSab">0.00%</span>`;
-      document.getElementById('lblDom').innerHTML = `Domingo (${dom.slice(5)}) · <span id="pctDom">0.00%</span>`;
+      const pV = document.getElementById('pctVie')?.textContent || '0.00%';
+      const pS = document.getElementById('pctSab')?.textContent || '0.00%';
+      const pD = document.getElementById('pctDom')?.textContent || '0.00%';
+      document.getElementById('lblVie').innerHTML = `Viernes (${base.slice(5)}) · <span id="pctVie">${pV}</span>`;
+      document.getElementById('lblSab').innerHTML = `Sábado (${sab.slice(5)}) · <span id="pctSab">${pS}</span>`;
+      document.getElementById('lblDom').innerHTML = `Domingo (${dom.slice(5)}) · <span id="pctDom">${pD}</span>`;
       calcDias();
     }
 
@@ -370,6 +506,8 @@
       adminAuth = { user: '', key: '' };
       dlgAdmin.close();
     };
+    document.getElementById('btnCloseConfirm').onclick = () => dlgConfirm.close();
+    document.getElementById('btnCancelConfirm').onclick = () => dlgConfirm.close();
 
     document.getElementById('btnLogin').onclick = async () => {
       const user = document.getElementById('login_user').value.trim();
@@ -419,18 +557,62 @@
 
     function calcDias() {
       const hab = Number(document.getElementById('habTotales').value || 0);
-      const pct = (id) => {
-        const o = Number(document.getElementById(id).value || 0);
-        return hab > 0 ? `${((o / hab) * 100).toFixed(2)}%` : '0.00%';
-      };
-      const vEl = document.getElementById('pctVie');
-      const sEl = document.getElementById('pctSab');
-      const dEl = document.getElementById('pctDom');
-      if (vEl) vEl.textContent = pct('vie_ocu');
-      if (sEl) sEl.textContent = pct('sab_ocu');
-      if (dEl) dEl.textContent = pct('dom_ocu');
+      const dias = [
+        { ocuId: 'vie_ocu', tarId: 'vie_tar', pctId: 'pctVie', barId: 'barVie', revId: 'revVie' },
+        { ocuId: 'sab_ocu', tarId: 'sab_tar', pctId: 'pctSab', barId: 'barSab', revId: 'revSab' },
+        { ocuId: 'dom_ocu', tarId: 'dom_tar', pctId: 'pctDom', barId: 'barDom', revId: 'revDom' }
+      ];
+
+      let totalOcu = 0;
+      let totalPond = 0;
+      let overCapacity = false;
+
+      dias.forEach((d) => {
+        const o = Math.max(0, Number(document.getElementById(d.ocuId).value || 0));
+        const t = Math.max(0, Number(document.getElementById(d.tarId).value || 0));
+        const rawPct = hab > 0 ? (o / hab) * 100 : 0;
+        if (hab > 0 && o > hab) overCapacity = true;
+
+        totalOcu += o;
+        totalPond += o * t;
+
+        const pctEl = document.getElementById(d.pctId);
+        const barEl = document.getElementById(d.barId);
+        const revEl = document.getElementById(d.revId);
+
+        if (pctEl) pctEl.textContent = `${rawPct.toFixed(2)}%`;
+        if (barEl) {
+          barEl.style.width = `${Math.min(100, rawPct)}%`;
+          barEl.style.backgroundColor = rawPct > 100 ? '#9e2a2b' : rawPct >= 75 ? '#1b6b43' : '#9c3d54';
+        }
+        if (revEl) revEl.textContent = fmtMXN(o * t);
+      });
+
+      const ocuFinde = hab > 0 ? (totalOcu / (hab * 3)) * 100 : 0;
+      const adrPond = totalOcu > 0 ? totalPond / totalOcu : 0;
+
+      document.getElementById('kpiOcu').textContent = `${ocuFinde.toFixed(2)}%`;
+      document.getElementById('kpiNoches').textContent = totalOcu.toLocaleString('es-MX');
+      document.getElementById('kpiAdr').textContent = fmtMXN(adrPond);
+      document.getElementById('kpiRev').textContent = fmtMXN(totalPond);
+
+      const statusEl = document.getElementById('previewStatus');
+      if (overCapacity) {
+        statusEl.textContent = 'Revisa: ocupadas > total';
+        statusEl.className = 'pill err';
+      } else if (!hotelSel) {
+        statusEl.textContent = 'Selecciona un hotel';
+        statusEl.className = 'pill warn';
+      } else if (totalOcu === 0) {
+        statusEl.textContent = 'Listo para capturar';
+        statusEl.className = 'pill';
+      } else {
+        statusEl.textContent = 'Listo para revisar';
+        statusEl.className = 'pill ok';
+      }
     }
-    ['habTotales', 'vie_ocu', 'sab_ocu', 'dom_ocu'].forEach((id) => {
+
+    ['habTotales', 'vie_ocu', 'vie_tar', 'sab_ocu', 'sab_tar', 'dom_ocu', 'dom_tar'].forEach((id) => {
       document.getElementById(id).addEventListener('input', calcDias);
     });
     actualizarEtiquetasFecha();
@@ -463,6 +645,7 @@
       if (!hotelSel) {
         document.getElementById('hotelNombre').textContent = '—';
         document.getElementById('hotelCat').textContent = '—';
+        calcDias();
         return;
       }
       document.getElementById('hotelNombre').textContent = `${hotelSel.nombre} (${hotelSel.hotel_id})`;
@@ -474,7 +657,9 @@
     cargarCatalogo();
 
     const btnEnviar = document.getElementById('btnEnviar');
-    btnEnviar.addEventListener('click', async () => {
+    const btnConfirmSend = document.getElementById('btnConfirmSend');
+
+    btnEnviar.addEventListener('click', () => {
       const msg = document.getElementById('msg');
       msg.className = 'msg';
       msg.style.display = 'none';
@@ -492,6 +677,9 @@
       const vieO = Number(document.getElementById('vie_ocu').value);
       const sabO = Number(document.getElementById('sab_ocu').value);
       const domO = Number(document.getElementById('dom_ocu').value);
+      const vieT = Number(document.getElementById('vie_tar').value || 0);
+      const sabT = Number(document.getElementById('sab_tar').value || 0);
+      const domT = Number(document.getElementById('dom_tar').value || 0);
 
       if (!tokenVal || !fechaCorte || hab <= 0 || [vieO, sabO, domO].some((n) => Number.isNaN(n) || n < 0)) {
         msg.textContent = 'Error: Revisa token, fecha de corte, total de habitaciones y ocupadas.';
@@ -505,21 +693,45 @@
         return;
       }
 
-      const payload = {
+      pendingPayload = {
         action: 'report_weekend',
         hotel_id: hotelSel.hotel_id,
         token: tokenVal,
         fecha_corte: fechaCorte,
         fechas: { vie: fechaCorte, sab: addDaysISO(fechaCorte, 1), dom: addDaysISO(fechaCorte, 2) },
         hab_totales: hab,
-        vie: { ocu: vieO, tar: Number(document.getElementById('vie_tar').value || 0) },
-        sab: { ocu: sabO, tar: Number(document.getElementById('sab_tar').value || 0) },
-        dom: { ocu: domO, tar: Number(document.getElementById('dom_tar').value || 0) }
+        vie: { ocu: vieO, tar: vieT },
+        sab: { ocu: sabO, tar: sabT },
+        dom: { ocu: domO, tar: domT }
       };
+
+      const pct = (o) => `${((o / hab) * 100).toFixed(2)}%`;
+      const totalOcu = vieO + sabO + domO;
+      const totalRev = (vieO * vieT) + (sabO * sabT) + (domO * domT);
+      const adrPond = totalOcu > 0 ? totalRev / totalOcu : 0;
+
+      document.getElementById('confirmSub').textContent =
+        `${hotelSel.nombre} (${hotelSel.hotel_id}) · Corte ${fechaCorte} · ${hab} hab.`;
+      document.getElementById('confirmDays').innerHTML = `
+        <div class="confirm-box"><strong>Viernes</strong><br>${vieO}/${hab} (${pct(vieO)})<br>ADR ${fmtMXN(vieT)}</div>
+        <div class="confirm-box"><strong>Sábado</strong><br>${sabO}/${hab} (${pct(sabO)})<br>ADR ${fmtMXN(sabT)}</div>
+        <div class="confirm-box"><strong>Domingo</strong><br>${domO}/${hab} (${pct(domO)})<br>ADR ${fmtMXN(domT)}</div>
+      `;
+      document.getElementById('confAdr').textContent = fmtMXN(adrPond);
+      document.getElementById('confRev').textContent = fmtMXN(totalRev);
+      dlgConfirm.showModal();
+    });
+
+    btnConfirmSend.addEventListener('click', async () => {
+      if (!pendingPayload) return;
+      const msg = document.getElementById('msg');
+      msg.className = 'msg';
+      msg.style.display = 'none';
 
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 12000);
 
+      btnConfirmSend.disabled = true;
       btnEnviar.disabled = true;
       btnEnviar.textContent = 'Enviando...';
 
@@ -529,7 +741,7 @@
           redirect: 'follow',
           signal: controller.signal,
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
+          body: JSON.stringify(pendingPayload)
         });
         const raw = await res.text();
         let json;
@@ -537,17 +749,20 @@
           throw new Error('Respuesta no JSON: ' + raw.slice(0, 140));
         }
         if (!json.ok) throw new Error(json.error || 'Error al guardar.');
+        dlgConfirm.close();
         msg.textContent = `Listo · Guardado (${json.reporte_id}) · Vie ${json.pct.vie}% · Sáb ${json.pct.sab}% · Dom ${json.pct.dom}%`;
         msg.className = 'msg ok';
       } catch (err) {
+        dlgConfirm.close();
         msg.textContent = err.name === 'AbortError'
           ? 'Error: Tiempo agotado (12s) esperando a Apps Script.'
           : `Error: ${err.message}`;
         msg.className = 'msg err';
       } finally {
         clearTimeout(timer);
+        btnConfirmSend.disabled = false;
         btnEnviar.disabled = false;
-        btnEnviar.textContent = 'Enviar ocupación del fin de semana';
+        btnEnviar.textContent = 'Revisar y enviar ocupación';
       }
     });
 
