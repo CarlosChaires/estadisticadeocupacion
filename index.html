@@ -61,6 +61,7 @@
     .msg { margin-top: 12px; padding: 12px; border-radius: 8px; display: none; font-size: .92rem; }
     .msg.ok { display: block; background: var(--ok-bg); color: var(--ok-ink); }
     .msg.err { display: block; background: var(--err-bg); color: var(--err-ink); }
+    .msg.wait { display: block; background: #fff6e8; color: var(--warn-ink); border: 1px solid #f0cfa0; }
     .admin-trigger { margin-top: 16px; background: none; border: 1px dashed var(--line); color: var(--muted); padding: 7px 14px; border-radius: 999px; font-size: .84rem; cursor: pointer; }
     .admin-trigger:hover { color: var(--ink); border-color: var(--muted); }
     dialog { border: 1px solid var(--line); border-radius: 12px; padding: 22px; max-width: 900px; width: 95%; background: var(--surface); color: var(--ink); }
@@ -193,6 +194,7 @@
       <span>ADR ponderado: <strong id="confAdr">$0</strong></span>
       <span>Ingreso total est.: <strong id="confRev">$0</strong></span>
     </div>
+    <div id="confirm_msg" class="msg"></div>
     <div style="display:flex;gap:10px;margin-top:12px;">
       <button type="button" class="btn" style="flex:1;justify-content:center;" id="btnCancelConfirm">Volver a editar</button>
       <button type="button" class="btn btn-primary" style="flex:1;margin-top:0;" id="btnConfirmSend">Confirmar y enviar</button>
@@ -212,7 +214,7 @@
 
   <dialog id="dlgAdmin" class="sans">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <strong>🔒 Admin · Alta / Baja / Inventario y Reporte</strong>
+      <strong>🔒 Admin · Alta / Baja / Inventario y Reporte Interno</strong>
       <div style="display:flex;gap:8px;">
         <button type="button" class="btn" id="btnLogout">Salir</button>
         <button type="button" class="btn" id="btnCloseAdmin">✕</button>
@@ -243,10 +245,6 @@
       <button type="button" class="btn" id="btn_ver_rep">Generar reporte</button>
       <a class="btn" id="btn_csv_rep" href="#" download="reporte_categorias_finde.csv">Descargar CSV</a>
       <button type="button" class="btn" id="btn_pdf_rep">📄 Guardar PDF</button>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px;">
-      <input id="rep_email" type="email" placeholder="correo@destino.gob.mx" style="max-width:260px;" />
-      <button type="button" class="btn" id="btn_mail_rep">Enviar por correo (PDF + CSV)</button>
     </div>
     <div id="rep_box" style="overflow-x:auto;"></div>
   </dialog>
@@ -295,7 +293,7 @@
     document.getElementById('rep_fecha').value = '2026-12-18';
     fechaInput.addEventListener('change', actualizarEtiquetasFecha);
 
-    async function postJson(payload, timeoutMs = 15000) {
+    async function postJson(payload, timeoutMs = 25000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
@@ -430,6 +428,7 @@
       const lm = document.getElementById('login_msg');
       lm.style.display = 'none';
       if (!user || !key) { showMsg(lm, 'Escribe usuario y contraseña.', 'err'); return; }
+      showMsg(lm, 'Verificando acceso...', 'wait');
       try {
         const json = await postJson({ action: 'verify_admin', admin_user: user, admin_key: key });
         if (!json.ok) throw new Error(json.error || 'Credenciales inválidas.');
@@ -442,6 +441,7 @@
 
     const btnEnviar = document.getElementById('btnEnviar');
     const btnConfirmSend = document.getElementById('btnConfirmSend');
+    const btnCancelConfirm = document.getElementById('btnCancelConfirm');
 
     btnEnviar.addEventListener('click', () => {
       const msg = document.getElementById('msg');
@@ -471,29 +471,45 @@
       `;
       document.getElementById('confAdr').textContent = fmtMXN(totalOcu > 0 ? totalRev / totalOcu : 0);
       document.getElementById('confRev').textContent = fmtMXN(totalRev);
+      document.getElementById('confirm_msg').style.display = 'none';
       dlgConfirm.showModal();
     });
 
     btnConfirmSend.addEventListener('click', async () => {
       if (!pendingPayload) return;
       const msg = document.getElementById('msg');
-      msg.style.display = 'none';
-      btnConfirmSend.disabled = true; btnEnviar.disabled = true; btnEnviar.textContent = 'Enviando...';
+      const cMsg = document.getElementById('confirm_msg');
+      btnConfirmSend.disabled = true;
+      btnCancelConfirm.disabled = true;
+      btnEnviar.disabled = true;
+      btnConfirmSend.textContent = 'Enviando...';
+      btnEnviar.textContent = 'Enviando...';
+      showMsg(cMsg, 'Enviando ocupación a Google Sheets...', 'wait');
+      showMsg(msg, 'Enviando ocupación...', 'wait');
+
       try {
-        const json = await postJson(pendingPayload, 18000);
+        const json = await postJson(pendingPayload, 25000);
         if (!json.ok) throw new Error(json.error || 'Error al guardar.');
         dlgConfirm.close();
-        showMsg(msg, `Listo · Guardado (${json.reporte_id}) · Vie ${json.pct.vie}% · Sáb ${json.pct.sab}% · Dom ${json.pct.dom}%`, 'ok');
+        showMsg(msg, `Enviado · Guardado (${json.reporte_id}) · Vie ${json.pct.vie}% · Sáb ${json.pct.sab}% · Dom ${json.pct.dom}%`, 'ok');
       } catch (err) {
-        dlgConfirm.close();
-        showMsg(msg, err.name === 'AbortError' ? 'Error: Tiempo agotado esperando a Apps Script.' : `Error: ${err.message}`, 'err');
+        const text = err.name === 'AbortError'
+          ? 'No se confirmó el envío: tiempo agotado esperando a Apps Script.'
+          : `No se envió · Error: ${err.message}`;
+        showMsg(cMsg, text, 'err');
+        showMsg(msg, text, 'err');
       } finally {
-        btnConfirmSend.disabled = false; btnEnviar.disabled = false; btnEnviar.textContent = 'Revisar y enviar ocupación';
+        btnConfirmSend.disabled = false;
+        btnCancelConfirm.disabled = false;
+        btnEnviar.disabled = false;
+        btnConfirmSend.textContent = 'Confirmar y enviar';
+        btnEnviar.textContent = 'Revisar y enviar ocupación';
       }
     });
 
     document.getElementById('adm_save').onclick = async () => {
-      const m = document.getElementById('adm_msg'); m.style.display = 'none';
+      const m = document.getElementById('adm_msg');
+      showMsg(m, 'Guardando hotel...', 'wait');
       try {
         const json = await postJson({
           action: 'upsert_hotel', admin_user: adminAuth.user, admin_key: adminAuth.key,
@@ -503,43 +519,52 @@
           categoria_ciudad: document.getElementById('adm_cat').value
         });
         if (!json.ok) throw new Error(json.error || 'Error al guardar');
-        showMsg(m, `Listo · Guardado ${json.hotel_id} · Token: ${json.token}`, 'ok');
+        showMsg(m, `Guardado ${json.hotel_id} · Token: ${json.token}`, 'ok');
         await Promise.all([cargarCatalogo(), cargarCatalogoAdmin()]);
       } catch (err) { showMsg(m, `Error: ${err.message}`, 'err'); }
     };
 
     document.getElementById('adm_delete').onclick = async () => {
       const id = document.getElementById('adm_select_hotel').value.trim() || document.getElementById('adm_id').value.trim();
-      const m = document.getElementById('adm_msg'); m.style.display = 'none';
+      const m = document.getElementById('adm_msg');
       if (!id) { showMsg(m, 'Selecciona un hotel en la lista o escribe su ID.', 'err'); return; }
       if (!confirm(`¿Dar de baja el hotel ${id} del catálogo activo?`)) return;
+      showMsg(m, 'Dando de baja hotel...', 'wait');
       try {
         const json = await postJson({ action: 'delete_hotel', admin_user: adminAuth.user, admin_key: adminAuth.key, hotel_id: id });
         if (!json.ok) throw new Error(json.error || 'Error al dar de baja');
-        showMsg(m, `Listo · Hotel ${json.hotel_id} dado de baja.`, 'ok');
+        showMsg(m, `Hotel ${json.hotel_id} dado de baja.`, 'ok');
         await Promise.all([cargarCatalogo(), cargarCatalogoAdmin()]);
       } catch (err) { showMsg(m, `Error: ${err.message}`, 'err'); }
     };
 
     document.getElementById('btn_ver_rep').onclick = async () => {
+      const m = document.getElementById('adm_msg');
       const fecha = document.getElementById('rep_fecha').value;
       const qs = `view=reporte_completo&fecha_corte=${encodeURIComponent(fecha)}&admin_user=${encodeURIComponent(adminAuth.user)}&admin_key=${encodeURIComponent(adminAuth.key)}`;
       document.getElementById('btn_csv_rep').href = `${ENDPOINT}?${qs}&format=csv`;
-      const json = await (await fetch(`${ENDPOINT}?${qs}`)).json();
-      if (!json.ok) { document.getElementById('rep_box').textContent = json.error || 'Sin datos.'; return; }
-      const catRows = json.rows || [], hoteles = json.hoteles || [];
-      const tot = json.totales || { hoteles_count: 0, hab_totales: 0, noches: 0, ocu_finde_pct: 0, adr_pond: 0, ingreso_est: 0 };
-      lastReportData = { fecha, catRows, hoteles, tot };
-      document.getElementById('rep_box').innerHTML = `
-        <div class="total-banner">
-          <span><strong>Total general estimado:</strong> ${fmtMXN(tot.ingreso_est)} MXN</span>
-          <span><strong>Hoteles:</strong> ${tot.hoteles_count}</span>
-          <span><strong>Ocupación finde:</strong> ${tot.ocu_finde_pct}%</span>
-          <span><strong>ADR ponderado:</strong> ${fmtMXN(tot.adr_pond)}</span>
-        </div>
-        ${hoteles.length ? `<h4 style="margin:14px 0 4px;">Estimado de entrada por hotel</h4><table><thead><tr><th>Hotel</th><th>Categoría</th><th>Ocu. finde</th><th>ADR</th><th>Ingreso est.</th></tr></thead><tbody>${hoteles.map(h => `<tr><td>${h.nombre} (${h.hotel_id})</td><td>${h.categoria}</td><td>${h.ocu_finde_pct}%</td><td>${fmtMXN(h.adr_pond)}</td><td><strong>${fmtMXN(h.ingreso_est)}</strong></td></tr>`).join('')}</tbody></table>` : '<p style="color:var(--muted);margin-top:10px;">Sin reportes individuales en esta fecha.</p>'}
-        ${catRows.length ? `<h4 style="margin:16px 0 4px;">Consolidado por categoría</h4><table><thead><tr><th>Categoría</th><th>Hoteles</th><th>Vie % / $</th><th>Sáb % / $</th><th>Dom % / $</th></tr></thead><tbody>${catRows.map(r => `<tr><td>${r[1]}</td><td>${r[2]}</td><td>${r[4]}% / ${fmtMXN(r[5])}</td><td>${r[6]}% / ${fmtMXN(r[7])}</td><td>${r[8]}% / ${fmtMXN(r[9])}</td></tr>`).join('')}</tbody></table>` : ''}
-      `;
+      showMsg(m, 'Generando reporte...', 'wait');
+      try {
+        const json = await (await fetch(`${ENDPOINT}?${qs}`)).json();
+        if (!json.ok) throw new Error(json.error || 'Sin datos.');
+        const catRows = json.rows || [], hoteles = json.hoteles || [];
+        const tot = json.totales || { hoteles_count: 0, hab_totales: 0, noches: 0, ocu_finde_pct: 0, adr_pond: 0, ingreso_est: 0 };
+        lastReportData = { fecha, catRows, hoteles, tot };
+        document.getElementById('rep_box').innerHTML = `
+          <div class="total-banner">
+            <span><strong>Total general estimado:</strong> ${fmtMXN(tot.ingreso_est)} MXN</span>
+            <span><strong>Hoteles:</strong> ${tot.hoteles_count}</span>
+            <span><strong>Ocupación finde:</strong> ${tot.ocu_finde_pct}%</span>
+            <span><strong>ADR ponderado:</strong> ${fmtMXN(tot.adr_pond)}</span>
+          </div>
+          ${hoteles.length ? `<h4 style="margin:14px 0 4px;">Estimado de entrada por hotel</h4><table><thead><tr><th>Hotel</th><th>Categoría</th><th>Ocu. finde</th><th>ADR</th><th>Ingreso est.</th></tr></thead><tbody>${hoteles.map(h => `<tr><td>${h.nombre} (${h.hotel_id})</td><td>${h.categoria}</td><td>${h.ocu_finde_pct}%</td><td>${fmtMXN(h.adr_pond)}</td><td><strong>${fmtMXN(h.ingreso_est)}</strong></td></tr>`).join('')}</tbody></table>` : '<p style="color:var(--muted);margin-top:10px;">Sin reportes individuales en esta fecha.</p>'}
+          ${catRows.length ? `<h4 style="margin:16px 0 4px;">Consolidado por categoría</h4><table><thead><tr><th>Categoría</th><th>Hoteles</th><th>Vie % / $</th><th>Sáb % / $</th><th>Dom % / $</th></tr></thead><tbody>${catRows.map(r => `<tr><td>${r[1]}</td><td>${r[2]}</td><td>${r[4]}% / ${fmtMXN(r[5])}</td><td>${r[6]}% / ${fmtMXN(r[7])}</td><td>${r[8]}% / ${fmtMXN(r[9])}</td></tr>`).join('')}</tbody></table>` : ''}
+        `;
+        showMsg(m, `Reporte listo (${hoteles.length} hoteles).`, 'ok');
+      } catch (err) {
+        document.getElementById('rep_box').textContent = err.message;
+        showMsg(m, `Error: ${err.message}`, 'err');
+      }
     };
 
     document.getElementById('btn_pdf_rep').onclick = () => {
@@ -554,18 +579,6 @@
         <table><thead><tr><th>Categoría</th><th>Hoteles</th><th>Vie % / $</th><th>Sáb % / $</th><th>Dom % / $</th></tr></thead><tbody>${catRows.map(r => `<tr><td>${r[1]}</td><td>${r[2]}</td><td>${r[4]}% / ${fmtMXN(r[5])}</td><td>${r[6]}% / ${fmtMXN(r[7])}</td><td>${r[8]}% / ${fmtMXN(r[9])}</td></tr>`).join('')}</tbody></table>
       `;
       window.print();
-    };
-
-    document.getElementById('btn_mail_rep').onclick = async () => {
-      const m = document.getElementById('adm_msg'); m.style.display = 'none';
-      const to = document.getElementById('rep_email').value.trim();
-      const fecha = document.getElementById('rep_fecha').value;
-      if (!to) { showMsg(m, 'Error: Escribe el correo destino.', 'err'); return; }
-      try {
-        const json = await postJson({ action: 'email_report', admin_user: adminAuth.user, admin_key: adminAuth.key, fecha_corte: fecha, to }, 20000);
-        if (!json.ok) throw new Error(json.error || 'No se pudo enviar el correo.');
-        showMsg(m, json.pdf_warning ? `Enviado a ${json.sent_to} (CSV; aviso PDF: ${json.pdf_warning})` : `Listo · Reporte enviado a ${json.sent_to}`, 'ok');
-      } catch (err) { showMsg(m, `Error: ${err.message}`, 'err'); }
     };
   </script>
 </body>
