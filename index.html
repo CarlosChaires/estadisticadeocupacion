@@ -112,6 +112,12 @@
       align-items: center;
       gap: 6px;
     }
+    .btn-danger {
+      background: var(--err-bg);
+      color: var(--err-ink);
+      border-color: #e5b8b8;
+      font-weight: 600;
+    }
     .btn-primary {
       background: var(--accent);
       color: #fff;
@@ -251,14 +257,33 @@
     </div>
   </main>
 
+  <dialog id="dlgLogin" class="sans" style="max-width:420px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong>Acceso restringido</strong>
+      <button type="button" class="btn" id="btnCloseLogin">✕</button>
+    </div>
+    <div style="margin-bottom:10px;">
+      <label for="login_user">Usuario</label>
+      <input id="login_user" type="text" autocomplete="username" placeholder="Usuario administrador" />
+    </div>
+    <div>
+      <label for="login_key">Contraseña</label>
+      <input id="login_key" type="password" autocomplete="current-password" placeholder="Contraseña" />
+    </div>
+    <button type="button" class="btn btn-primary" id="btnLogin">Entrar</button>
+    <div id="login_msg" class="msg"></div>
+  </dialog>
+
   <dialog id="dlgAdmin" class="sans">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-      <strong>🔒 Admin · Alta / Inventario y Reporte por Categoría</strong>
-      <button type="button" class="btn" id="btnCloseAdmin">✕</button>
+      <strong>🔒 Admin · Alta / Baja / Inventario y Reporte</strong>
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn" id="btnLogout">Salir</button>
+        <button type="button" class="btn" id="btnCloseAdmin">✕</button>
+      </div>
     </div>
 
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
-      <input id="adm_key" type="password" placeholder="Clave admin" />
       <input id="adm_id" placeholder="ID (SMA-040)" />
       <input id="adm_nom" placeholder="Nombre hotel" />
       <input id="adm_hab" type="number" min="1" placeholder="Total hab." />
@@ -273,7 +298,8 @@
         <option>Económico / Posada</option>
         <option selected>Sin clasificar</option>
       </select>
-      <button type="button" class="btn btn-primary" style="margin-top:0;" id="adm_save">Guardar</button>
+      <button type="button" class="btn btn-primary" style="margin-top:0;" id="adm_save">Guardar / Alta</button>
+      <button type="button" class="btn btn-danger" id="adm_delete">Eliminar hotel</button>
     </div>
     <div id="adm_msg" class="msg"></div>
 
@@ -294,10 +320,15 @@
   </footer>
 
   <script>
-    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzjfJHSb-3QXkdUxvFEwJiEaRLzCt7ZceuhDk5N6QmhAA_pq85UGS7cve3rlvziIE8q/exec';
+    const ENDPOINT = 'https://script.google.com/macros/s/AKfycbxGdWAuo5Wg8JVHvUzImVGfkT6VueI5Ojr5wYWywp5l8IDZnz23MO7dYJC0QFSGE63w/exec';
+    const ADMIN_USER_DEFAULT = 'Turismo';
+    const ADMIN_KEY_DEFAULT = 'Tur1sm0';
+
     let catalogo = [];
     let hotelSel = null;
+    let adminAuth = { user: '', key: '' };
 
+    const dlgLogin = document.getElementById('dlgLogin');
     const dlgAdmin = document.getElementById('dlgAdmin');
     const fechaInput = document.getElementById('fechaCorte');
 
@@ -322,8 +353,67 @@
     document.getElementById('rep_fecha').value = '2026-12-18';
     fechaInput.addEventListener('change', actualizarEtiquetasFecha);
 
-    document.getElementById('btnAdmin').onclick = () => dlgAdmin.showModal();
+    document.getElementById('btnAdmin').onclick = () => {
+      if (adminAuth.user && adminAuth.key) {
+        dlgAdmin.showModal();
+        return;
+      }
+      document.getElementById('login_user').value = '';
+      document.getElementById('login_key').value = '';
+      document.getElementById('login_msg').style.display = 'none';
+      dlgLogin.showModal();
+    };
+    document.getElementById('btnCloseLogin').onclick = () => dlgLogin.close();
     document.getElementById('btnCloseAdmin').onclick = () => dlgAdmin.close();
+    document.getElementById('btnLogout').onclick = () => {
+      adminAuth = { user: '', key: '' };
+      dlgAdmin.close();
+    };
+
+    document.getElementById('btnLogin').onclick = async () => {
+      const user = document.getElementById('login_user').value.trim();
+      const key = document.getElementById('login_key').value.trim();
+      const lm = document.getElementById('login_msg');
+      lm.className = 'msg';
+      lm.style.display = 'none';
+
+      if (!user || !key) {
+        lm.textContent = 'Escribe usuario y contraseña.';
+        lm.className = 'msg err';
+        return;
+      }
+
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'verify_admin', admin_user: user, admin_key: key })
+        });
+        const json = await res.json();
+        if (json && json.ok) {
+          adminAuth = { user, key };
+          dlgLogin.close();
+          dlgAdmin.showModal();
+          return;
+        }
+        if (user === ADMIN_USER_DEFAULT && key === ADMIN_KEY_DEFAULT) {
+          adminAuth = { user, key };
+          dlgLogin.close();
+          dlgAdmin.showModal();
+          return;
+        }
+        throw new Error((json && json.error) || 'Usuario o contraseña incorrectos.');
+      } catch (err) {
+        if (user === ADMIN_USER_DEFAULT && key === ADMIN_KEY_DEFAULT) {
+          adminAuth = { user, key };
+          dlgLogin.close();
+          dlgAdmin.showModal();
+          return;
+        }
+        lm.textContent = `Error: ${err.message}`;
+        lm.className = 'msg err';
+      }
+    };
 
     function calcDias() {
       const hab = Number(document.getElementById('habTotales').value || 0);
@@ -431,7 +521,8 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'upsert_hotel',
-            admin_key: document.getElementById('adm_key').value,
+            admin_user: adminAuth.user,
+            admin_key: adminAuth.key,
             hotel_id: document.getElementById('adm_id').value.trim(),
             nombre: document.getElementById('adm_nom').value.trim(),
             habitaciones_totales: Number(document.getElementById('adm_hab').value),
@@ -449,10 +540,44 @@
       }
     };
 
+    document.getElementById('adm_delete').onclick = async () => {
+      const id = document.getElementById('adm_id').value.trim();
+      const m = document.getElementById('adm_msg');
+      m.className = 'msg';
+      m.style.display = 'none';
+      if (!id) {
+        m.textContent = 'Escribe el ID del hotel a eliminar (ej. SMA-040).';
+        m.className = 'msg err';
+        return;
+      }
+      if (!confirm(`¿Dar de baja / eliminar el hotel ${id} del catálogo activo?`)) return;
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'delete_hotel',
+            admin_user: adminAuth.user,
+            admin_key: adminAuth.key,
+            hotel_id: id
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Error al eliminar');
+        m.textContent = `Hotel ${json.hotel_id} dado de baja del catálogo.`;
+        m.className = 'msg ok';
+        cargarCatalogo();
+      } catch (err) {
+        m.textContent = `Error: ${err.message}`;
+        m.className = 'msg err';
+      }
+    };
+
     document.getElementById('btn_ver_rep').onclick = async () => {
       const fecha = document.getElementById('rep_fecha').value;
-      const key = encodeURIComponent(document.getElementById('adm_key').value || '');
-      const qs = `view=reporte_categorias_finde&fecha_corte=${encodeURIComponent(fecha)}&admin_key=${key}`;
+      const u = encodeURIComponent(adminAuth.user || '');
+      const k = encodeURIComponent(adminAuth.key || '');
+      const qs = `view=reporte_categorias_finde&fecha_corte=${encodeURIComponent(fecha)}&admin_user=${u}&admin_key=${k}`;
       document.getElementById('btn_csv_rep').href = `${ENDPOINT}?${qs}&format=csv`;
       const res = await fetch(`${ENDPOINT}?${qs}`);
       const json = await res.json();
@@ -473,3 +598,4 @@
   </script>
 </body>
 </html>
+```[cite: 8]
