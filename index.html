@@ -5,7 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Registro Fin de Semana · Visit San Miguel</title>
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#9c3d54" />
+  <meta name="theme-color" content="#e64980" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
   <style>
     :root {
       --bg: #faf7f2;
@@ -29,7 +31,7 @@
     footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .86rem; }
     .inner { max-width: 940px; margin: 0 auto; }
     .brand { display: flex; align-items: center; gap: 12px; }
-    .brand-logo { height: 42px; width: auto; object-fit: contain; display: block; }
+    .brand-logo { height: 42px; width: auto; object-fit: contain; display: block; border-radius: 8px; }
     .mark { border: 1.5px solid var(--ink); padding: 5px 10px; font-weight: 700; letter-spacing: .12em; }
     main { padding: 30px 24px 48px; }
     .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 24px; }
@@ -89,7 +91,7 @@
   <header class="sans">
     <div class="inner" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;">
       <div class="brand">
-        <img src="TU_URL_DE_LOGO" alt="Logo San Miguel de Allende" class="brand-logo" onerror="this.style.display='none';document.getElementById('fallbackMark').style.display='inline-block';" />
+        <img src="./icon-192.png" alt="Logo San Miguel de Allende" class="brand-logo" onerror="this.style.display='none';document.getElementById('fallbackMark').style.display='inline-block';" />
         <span id="fallbackMark" class="mark" style="display:none;">SMA</span>
         <div>
           <strong>Visit San Miguel · Estadística Hotelera</strong>
@@ -592,4 +594,3 @@
   </script>
 </body>
 </html>
-```[cite: 4]
