@@ -4,6 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Registro Fin de Semana · Visit San Miguel</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#9c3d54" />
   <style>
     :root {
       --bg: #faf7f2;
@@ -581,6 +583,13 @@
       `;
       window.print();
     };
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
+```[cite: 4]
